@@ -37,9 +37,9 @@ class ApiConfig {
   static String cancelBooking(int bookingId) =>
       '/api/bookings/$bookingId/cancel';
 
-  static const String myContracts = '/api/contracts/me';
+  static const String myContracts = '/api/rental-contracts/me';
 
-  static const String myPayments = '/api/payments/me';
+  static const String myPayments = '/api/payments/my';
   static String contractPayments(int contractId) =>
       '/api/payments/contract/$contractId';
 
@@ -67,12 +67,12 @@ class ApiConfig {
   static String rejectBooking(int bookingId) =>
       '/api/bookings/$bookingId/reject';
 
-  static const String contracts = '/api/contracts';
-  static const String landlordContracts = '/api/contracts/landlord';
+  static const String contracts = '/api/rental-contracts';
+  static const String landlordContracts = '/api/rental-contracts/landlord';
   static String renewContract(int contractId) =>
-      '/api/contracts/$contractId/renew';
+      '/api/rental-contracts/$contractId/renew';
   static String closeContract(int contractId) =>
-      '/api/contracts/$contractId/close';
+      '/api/rental-contracts/$contractId/close';
 
   static const String payments = '/api/payments';
   static const String landlordPayments = '/api/payments/landlord';

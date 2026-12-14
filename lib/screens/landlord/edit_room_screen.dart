@@ -10,6 +10,7 @@ import '../../services/api_service.dart';
 import '../../services/landlord_service.dart';
 import '../../utils/validators.dart';
 import '../../widgets/custom_button.dart';
+import '../../widgets/language_toggle_chip.dart';
 import '../../widgets/room_photo_grid_card.dart';
 
 /// Edit Room screen matching the Stitch `Edit Room` layout with status dropdown & photo grid.
@@ -60,7 +61,7 @@ class _EditRoomScreenState extends State<EditRoomScreen> {
     _uniController = TextEditingController(text: widget.room.nearbyUniversity);
     _descController = TextEditingController(text: widget.room.description);
     _roomType =
-        widget.room.roomType.isNotEmpty ? widget.room.roomType : 'SINGLE';
+        widget.room.roomType.isNotEmpty ? widget.room.roomType : 'SINGLE_ROOM';
     _status = widget.room.status.isNotEmpty ? widget.room.status : 'VACANT';
     _photos = widget.room.photos.map((p) => p.photoUrl).toList();
     _selectedFacilities =
@@ -184,7 +185,7 @@ class _EditRoomScreenState extends State<EditRoomScreen> {
         title: Text(lang.t('edit_room')),
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: 14),
+            padding: const EdgeInsets.only(right: 6),
             child: Center(
               child: PopupMenuButton<String>(
                 enabled: !_isSaving,
@@ -223,6 +224,10 @@ class _EditRoomScreenState extends State<EditRoomScreen> {
                 ),
               ),
             ),
+          ),
+          const Padding(
+            padding: EdgeInsets.only(right: 12),
+            child: Center(child: LanguageToggleChip()),
           ),
         ],
       ),

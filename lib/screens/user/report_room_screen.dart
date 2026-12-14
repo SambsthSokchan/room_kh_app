@@ -10,11 +10,12 @@ import '../../providers/auth_provider.dart';
 import '../../providers/language_provider.dart';
 import '../../services/api_service.dart';
 import '../../services/report_service.dart';
+import '../../utils/money_utils.dart';
 import '../../utils/validators.dart';
 import '../../widgets/custom_button.dart';
 import '../../widgets/language_toggle_chip.dart';
 
-/// Report Room screen wired to `POST /api/room-reports` with optional photo evidence.
+/// Report Room screen matching the Stitch layout with reason radio cards.
 class ReportRoomScreen extends StatefulWidget {
   final RoomModel room;
 
@@ -99,105 +100,231 @@ class _ReportRoomScreenState extends State<ReportRoomScreen> {
     ];
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(lang.t('report_room')),
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 12),
-            child: Center(child: LanguageToggleChip()),
-          ),
-        ],
-      ),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
+      backgroundColor: ThemeConfig.background,
+      body: SafeArea(
+        child: Column(
           children: [
-            Card(
-              child: ListTile(
-                leading: const Icon(
-                  Icons.bedroom_parent_outlined,
-                  color: ThemeConfig.primaryEmerald,
-                ),
-                title: Text(
-                  widget.room.title,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                subtitle: Text(widget.room.district),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+              child: Row(
+                children: [
+                  Material(
+                    color: ThemeConfig.surfaceCard,
+                    shape: const CircleBorder(
+                      side: BorderSide(color: ThemeConfig.border),
+                    ),
+                    child: IconButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.arrow_back_rounded, size: 20),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      lang.t('report_room'),
+                      style: const TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                        color: ThemeConfig.textDark,
+                      ),
+                    ),
+                  ),
+                  const LanguageToggleChip(),
+                ],
               ),
             ),
-            const SizedBox(height: 16),
-            Text(
-              lang.t('report_reason'),
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 8),
-            RadioGroup<String>(
-              groupValue: _selectedReason,
-              onChanged: (value) {
-                if (value != null) setState(() => _selectedReason = value);
-              },
-              child: Column(
-                children: reasons
-                    .map(
-                      (r) => Padding(
+            const Divider(height: 1, color: ThemeConfig.border),
+            Expanded(
+              child: Form(
+                key: _formKey,
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 52,
+                              height: 52,
+                              decoration: BoxDecoration(
+                                color: ThemeConfig.surfaceContainer,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Icon(
+                                Icons.bedroom_parent_outlined,
+                                color: ThemeConfig.primaryEmerald,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    widget.room.title,
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                      color: ThemeConfig.textDark,
+                                    ),
+                                  ),
+                                  if (widget.room.district.isNotEmpty)
+                                    Text(
+                                      widget.room.district,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: ThemeConfig.textMuted,
+                                      ),
+                                    ),
+                                  Text(
+                                    '${MoneyUtils.formatUsdCompact(widget.room.monthlyRent)}${lang.t('per_mo_short')}',
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      color: ThemeConfig.primaryEmerald,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      lang.t('report_reason'),
+                      style: const TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w700,
+                        color: ThemeConfig.textDark,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    ...reasons.map((r) {
+                      final selected = _selectedReason == r.code;
+                      return Padding(
                         padding: const EdgeInsets.only(bottom: 8),
-                        child: Card(
-                          child: RadioListTile<String>(
-                            value: r.code,
-                            activeColor: ThemeConfig.primaryEmerald,
-                            title: Text(
-                              r.label,
-                              style: const TextStyle(fontSize: 14),
+                        child: InkWell(
+                          onTap: () => setState(() => _selectedReason = r.code),
+                          borderRadius: BorderRadius.circular(12),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+                            decoration: BoxDecoration(
+                              color: selected
+                                  ? ThemeConfig.emeraldSoft
+                                  : ThemeConfig.surfaceCard,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: selected
+                                    ? ThemeConfig.primaryEmerald
+                                    : ThemeConfig.border,
+                                width: selected ? 1.5 : 1,
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  selected
+                                      ? Icons.radio_button_checked_rounded
+                                      : Icons.radio_button_unchecked_rounded,
+                                  size: 20,
+                                  color: selected
+                                      ? ThemeConfig.primaryEmerald
+                                      : ThemeConfig.textMuted,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    r.label,
+                                    style: TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: selected
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                      color: ThemeConfig.textDark,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
+                      );
+                    }),
+                    const SizedBox(height: 8),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              lang.t('report_details_label'),
+                              style: const TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                                color: ThemeConfig.textDark,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            TextFormField(
+                              controller: _detailsController,
+                              maxLines: 3,
+                              decoration: InputDecoration(
+                                hintText: lang.t('report_details_hint'),
+                              ),
+                              validator: (v) => Validators.requiredField(
+                                v,
+                                lang.t('report_details_required'),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            OutlinedButton.icon(
+                              onPressed: _pickPhoto,
+                              icon: const Icon(Icons.add_photo_alternate_outlined),
+                              label: Text(lang.t('attach_evidence_optional')),
+                            ),
+                            if (_evidencePhoto != null) ...[
+                              const SizedBox(height: 10),
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(10),
+                                child: Image.file(
+                                  File(_evidencePhoto!.path),
+                                  height: 120,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
                       ),
-                    )
-                    .toList(),
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _detailsController,
-              maxLines: 4,
-              decoration: InputDecoration(
-                labelText: lang.t('report_details_label'),
-                hintText: lang.t('report_details_hint'),
-              ),
-              validator: (v) => Validators.requiredField(
-                v,
-                lang.t('report_details_required'),
-              ),
-            ),
-            const SizedBox(height: 14),
-            OutlinedButton.icon(
-              onPressed: _pickPhoto,
-              icon: const Icon(Icons.add_photo_alternate_outlined),
-              label: Text(lang.t('attach_evidence_optional')),
-            ),
-            if (_evidencePhoto != null) ...[
-              const SizedBox(height: 10),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.file(
-                  File(_evidencePhoto!.path),
-                  height: 140,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
+                    ),
+                  ],
                 ),
               ),
-            ],
-            const SizedBox(height: 20),
-            CustomButton(
-              label: lang.t('submit_report'),
-              isLoading: _isSubmitting,
-              onPressed: _submit,
             ),
           ],
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+          decoration: const BoxDecoration(
+            color: ThemeConfig.surfaceCard,
+            border: Border(top: BorderSide(color: ThemeConfig.border)),
+          ),
+          child: CustomButton(
+            label: lang.t('submit_report'),
+            backgroundColor: ThemeConfig.errorRed,
+            isLoading: _isSubmitting,
+            onPressed: _submit,
+          ),
         ),
       ),
     );

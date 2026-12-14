@@ -110,25 +110,6 @@ class _UserMainShellState extends State<UserMainShell> {
     ];
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_tabTitle(_selectedIndex, lang)),
-        actions: [
-          const Padding(
-            padding: EdgeInsets.only(right: 4),
-            child: Center(child: LanguageToggleChip()),
-          ),
-          IconButton(
-            tooltip: lang.t('refresh'),
-            onPressed: _loadInitialData,
-            icon: const Icon(Icons.refresh_rounded),
-          ),
-          IconButton(
-            tooltip: lang.t('sign_out'),
-            onPressed: _logout,
-            icon: const Icon(Icons.logout_rounded),
-          ),
-        ],
-      ),
       body: pages[_selectedIndex],
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,

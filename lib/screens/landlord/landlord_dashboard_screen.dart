@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -12,11 +13,17 @@ import '../../widgets/dashboard_widgets.dart';
 import '../../widgets/error_state_widget.dart';
 import '../../widgets/loading_widget.dart';
 
-/// Landlord Dashboard tab with verified business header, 2x2 KPIs, revenue card, and quick actions.
+/// Landlord Dashboard tab matching the Stitch layout with 2x2 KPIs,
+/// soft-tinted Monthly Revenue Summary, and quick actions.
 class LandlordDashboardScreen extends StatelessWidget {
   final Future<void> Function() onRefresh;
+  final void Function(int tabIndex) onOpenTab;
 
-  const LandlordDashboardScreen({super.key, required this.onRefresh});
+  const LandlordDashboardScreen({
+    super.key,
+    required this.onRefresh,
+    required this.onOpenTab,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -46,101 +53,42 @@ class LandlordDashboardScreen extends StatelessWidget {
       );
     }
 
+    final monthBadge = DateFormat('MMM yyyy').format(DateTime.now());
+
     return RefreshIndicator(
       color: ThemeConfig.primaryEmerald,
       onRefresh: onRefresh,
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // Verified business header tapping into Business Profile
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () => Navigator.of(context)
-                  .pushNamed(RouteConfig.landlordProfile),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: ThemeConfig.emeraldSoft,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Icon(
-                        Icons.apartment_rounded,
-                        color: ThemeConfig.primaryEmerald,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            data.businessName,
-                            style: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w700,
-                              color: ThemeConfig.textDark,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '#${data.landlordProfileId} • ${data.approvedRooms} ${lang.t('approved_rooms_sub')}',
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: ThemeConfig.textMuted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: lang.t('messages_title'),
-                      onPressed: () => Navigator.of(context)
-                          .pushNamed(RouteConfig.messagesInbox),
-                      icon: const Icon(Icons.chat_bubble_outline_rounded),
-                    ),
-                    IconButton(
-                      tooltip: lang.t('notifications'),
-                      onPressed: () => Navigator.of(context)
-                          .pushNamed(RouteConfig.landlordNotifications),
-                      icon: const Icon(Icons.notifications_none_rounded),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-
-          // Quick actions
           Row(
             children: [
               Expanded(
-                child: CustomButton(
-                  label: lang.t('post_room'),
-                  icon: Icons.add_home_outlined,
-                  onPressed: () async {
-                    await Navigator.of(context)
-                        .pushNamed(RouteConfig.postRoom);
-                    if (token != null) {
-                      landlord.loadDashboard(token);
-                    }
-                  },
+                child: Text(
+                  lang.t('landlord_dashboard'),
+                  style: const TextStyle(
+                    fontSize: 21,
+                    fontWeight: FontWeight.w800,
+                    color: ThemeConfig.textDark,
+                  ),
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: CustomButton(
-                  label: lang.t('record_bill'),
-                  outlined: true,
-                  icon: Icons.receipt_long_outlined,
-                  onPressed: () =>
-                      Navigator.of(context).pushNamed(RouteConfig.recordBill),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: ThemeConfig.emeraldSoft,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  monthBadge,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: ThemeConfig.primaryEmerald,
+                  ),
                 ),
               ),
             ],
@@ -160,109 +108,131 @@ class LandlordDashboardScreen extends StatelessWidget {
                 label: lang.t('total_rooms'),
                 value: '${data.totalRooms}',
                 icon: Icons.meeting_room_outlined,
-                subtitle:
-                    '${data.occupiedRooms} ${lang.t('occupied_label')} • ${data.vacantRooms} ${lang.t('vacant_label')}',
+                subtitle: '${data.approvedRooms} ${lang.t('approved_label')}',
               ),
               KpiStatCard(
-                label: lang.t('pending_moderation'),
-                value: '${data.pendingModerationRooms}',
-                icon: Icons.fact_check_outlined,
+                label:
+                    '${lang.t('vacant_label')} / ${lang.t('occupied_label')}',
+                value: '${data.vacantRooms} / ${data.occupiedRooms}',
+                icon: Icons.door_front_door_outlined,
+              ),
+              KpiStatCard(
+                label: lang.t('pending_bookings'),
+                value: '${data.pendingBookings}',
+                icon: Icons.hourglass_bottom_rounded,
                 accentColor: ThemeConfig.warningAmber,
                 badgeBackground: ThemeConfig.warningContainer,
-                subtitle: '${data.approvedRooms} ${lang.t('approved_label')}',
               ),
               KpiStatCard(
                 label: lang.t('active_contracts'),
                 value: '${data.activeContracts}',
                 icon: Icons.description_outlined,
                 subtitle:
-                    '${data.pendingBookings} ${lang.t('pending_bookings')}',
-              ),
-              KpiStatCard(
-                label: lang.t('pending_bookings'),
-                value: '${data.pendingBookings}',
-                icon: Icons.hourglass_bottom_rounded,
+                    '${data.pendingModerationRooms} ${lang.t('pending_moderation')}',
               ),
             ],
           ),
           const SizedBox(height: 14),
 
-          // Revenue overview card
+          // Monthly Revenue Summary card
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    lang.t('revenue_overview'),
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    lang.t('collected_vs_unpaid'),
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      color: ThemeConfig.textMuted,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
                   Row(
                     children: [
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              lang.t('paid_revenue'),
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: ThemeConfig.textMuted,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              MoneyUtils.formatUsd(data.totalPaidRevenue),
-                              style: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w800,
-                                color: ThemeConfig.primaryEmerald,
-                              ),
-                            ),
-                          ],
+                        child: Text(
+                          lang.t('revenue_overview'),
+                          style: const TextStyle(
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w700,
+                            color: ThemeConfig.textDark,
+                          ),
                         ),
                       ),
+                      TextButton(
+                        onPressed: () => onOpenTab(3),
+                        child: Text(
+                          lang.t('tab_billing'),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: ThemeConfig.primaryEmerald,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              lang.t('unpaid_amount'),
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: ThemeConfig.textMuted,
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: ThemeConfig.emeraldSoft,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                lang.t('paid_revenue'),
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: ThemeConfig.primaryEmerald,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              MoneyUtils.formatUsd(data.totalUnpaidAmount),
-                              style: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w800,
-                                color: ThemeConfig.warningAmber,
+                              const SizedBox(height: 4),
+                              Text(
+                                MoneyUtils.formatUsdCompact(
+                                  data.totalPaidRevenue,
+                                ),
+                                style: const TextStyle(
+                                  fontSize: 19,
+                                  fontWeight: FontWeight.w800,
+                                  color: ThemeConfig.primaryEmerald,
+                                ),
                               ),
-                            ),
-                            Text(
-                              '${data.unpaidBillsCount} ${lang.t('unpaid_bills_sub')}',
-                              style: const TextStyle(
-                                fontSize: 11.5,
-                                color: ThemeConfig.textMuted,
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: ThemeConfig.warningContainer,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                lang.t('unpaid_amount'),
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: ThemeConfig.warningAmber,
+                                ),
                               ),
-                            ),
-                          ],
+                              const SizedBox(height: 4),
+                              Text(
+                                MoneyUtils.formatUsdCompact(
+                                  data.totalUnpaidAmount,
+                                ),
+                                style: const TextStyle(
+                                  fontSize: 19,
+                                  fontWeight: FontWeight.w800,
+                                  color: ThemeConfig.warningAmber,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],
@@ -270,6 +240,35 @@ class LandlordDashboardScreen extends StatelessWidget {
                 ],
               ),
             ),
+          ),
+          const SizedBox(height: 14),
+
+          // Quick actions
+          Row(
+            children: [
+              Expanded(
+                child: CustomButton(
+                  label: lang.t('post_room'),
+                  icon: Icons.add_rounded,
+                  onPressed: () async {
+                    await Navigator.of(context).pushNamed(RouteConfig.postRoom);
+                    if (token != null) {
+                      landlord.loadDashboard(token);
+                    }
+                  },
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: CustomButton(
+                  label: lang.t('record_bill'),
+                  outlined: true,
+                  icon: Icons.receipt_long_outlined,
+                  onPressed: () =>
+                      Navigator.of(context).pushNamed(RouteConfig.recordBill),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 12),
           Card(

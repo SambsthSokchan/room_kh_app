@@ -11,7 +11,7 @@ import '../../widgets/custom_button.dart';
 import '../../widgets/custom_text_field.dart';
 import '../../widgets/language_toggle_chip.dart';
 
-/// Reset Password screen wired to `POST /api/auth/reset-password` with 404 fallback.
+/// Reset Password screen matching the Stitch layout with verified link badge.
 class ResetPasswordScreen extends StatefulWidget {
   const ResetPasswordScreen({super.key});
 
@@ -71,130 +71,205 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     final lang = context.watch<LanguageProvider>();
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(lang.t('reset_password_title')),
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 12),
-            child: Center(child: LanguageToggleChip()),
-          ),
-        ],
-      ),
+      backgroundColor: ThemeConfig.background,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             child: ConstrainedBox(
               constraints: const BoxConstraints(
                 maxWidth: AppConstants.maxAuthCardWidth,
               ),
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          lang.t('reset_password_title'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Material(
+                        color: ThemeConfig.surfaceCard,
+                        shape: const CircleBorder(
+                          side: BorderSide(color: ThemeConfig.border),
+                        ),
+                        child: IconButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          icon: const Icon(Icons.arrow_back_rounded, size: 20),
+                        ),
+                      ),
+                      const Spacer(),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: ThemeConfig.emeraldSoft,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          lang.t('link_verified'),
                           style: const TextStyle(
-                            fontSize: 19,
+                            fontSize: 11.5,
                             fontWeight: FontWeight.w700,
-                            color: ThemeConfig.textDark,
+                            color: ThemeConfig.primaryEmerald,
                           ),
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          lang.t('reset_password_subtitle'),
-                          style: const TextStyle(
-                            fontSize: 13.5,
-                            color: ThemeConfig.textMuted,
-                          ),
-                        ),
-                        const SizedBox(height: 18),
-                        if (auth.errorMessage != null) ...[
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: ThemeConfig.errorContainer,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Text(
-                              auth.errorMessage!,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: ThemeConfig.errorRed,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                        ],
-                        CustomTextField(
-                          controller: _tokenController,
-                          label: lang.t('reset_token_label'),
-                          prefixIcon: Icons.vpn_key_outlined,
-                          textInputAction: TextInputAction.next,
-                          validator: (v) => Validators.requiredField(
-                            v,
-                            lang.t('reset_token_required'),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        CustomTextField(
-                          controller: _newPasswordController,
-                          label: lang.t('new_password_label'),
-                          prefixIcon: Icons.lock_outline,
-                          obscureText: _obscureNew,
-                          textInputAction: TextInputAction.next,
-                          suffixIcon: IconButton(
-                            onPressed: () =>
-                                setState(() => _obscureNew = !_obscureNew),
-                            icon: Icon(
-                              _obscureNew
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
-                            ),
-                          ),
-                          validator: (v) => Validators.password(
-                            v,
-                            minLengthMessage: lang.t('password_min_length'),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        CustomTextField(
-                          controller: _confirmPasswordController,
-                          label: lang.t('confirm_new_password_label'),
-                          prefixIcon: Icons.lock_reset_outlined,
-                          obscureText: _obscureConfirm,
-                          textInputAction: TextInputAction.done,
-                          onFieldSubmitted: (_) => _submit(),
-                          suffixIcon: IconButton(
-                            onPressed: () => setState(
-                              () => _obscureConfirm = !_obscureConfirm,
-                            ),
-                            icon: Icon(
-                              _obscureConfirm
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
-                            ),
-                          ),
-                          validator: (v) => Validators.confirmPassword(
-                            v,
-                            _newPasswordController.text,
-                            mismatchMessage: lang.t('passwords_mismatch'),
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        CustomButton(
-                          label: lang.t('reset_password_action'),
-                          isLoading: auth.isLoading,
-                          onPressed: _submit,
-                        ),
-                      ],
+                      ),
+                      const SizedBox(width: 8),
+                      const LanguageToggleChip(),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: ThemeConfig.emeraldSoft,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(
+                        Icons.lock_reset_rounded,
+                        color: ThemeConfig.primaryEmerald,
+                      ),
                     ),
                   ),
-                ),
+                  const SizedBox(height: 16),
+                  Text(
+                    lang.t('reset_password_title'),
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
+                      color: ThemeConfig.textDark,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    lang.t('reset_password_subtitle'),
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      color: ThemeConfig.textMuted,
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Form(
+                        key: _formKey,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (auth.errorMessage != null) ...[
+                              Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: ThemeConfig.errorContainer,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Text(
+                                  auth.errorMessage!,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    color: ThemeConfig.errorRed,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                            ],
+                            CustomTextField(
+                              controller: _tokenController,
+                              label: lang.t('reset_token_label'),
+                              prefixIcon: Icons.vpn_key_outlined,
+                              textInputAction: TextInputAction.next,
+                              validator: (v) => Validators.requiredField(
+                                v,
+                                lang.t('reset_token_required'),
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            CustomTextField(
+                              controller: _newPasswordController,
+                              label: lang.t('new_password_label'),
+                              hint: lang.t('password_min_length'),
+                              prefixIcon: Icons.lock_outline,
+                              obscureText: _obscureNew,
+                              textInputAction: TextInputAction.next,
+                              suffixIcon: IconButton(
+                                onPressed: () =>
+                                    setState(() => _obscureNew = !_obscureNew),
+                                icon: Icon(
+                                  _obscureNew
+                                      ? Icons.visibility_outlined
+                                      : Icons.visibility_off_outlined,
+                                ),
+                              ),
+                              validator: (v) => Validators.password(
+                                v,
+                                minLengthMessage: lang.t('password_min_length'),
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            CustomTextField(
+                              controller: _confirmPasswordController,
+                              label: lang.t('confirm_new_password_label'),
+                              hint: '••••••••',
+                              prefixIcon: Icons.lock_reset_outlined,
+                              obscureText: _obscureConfirm,
+                              textInputAction: TextInputAction.done,
+                              onFieldSubmitted: (_) => _submit(),
+                              suffixIcon: IconButton(
+                                onPressed: () => setState(
+                                  () => _obscureConfirm = !_obscureConfirm,
+                                ),
+                                icon: Icon(
+                                  _obscureConfirm
+                                      ? Icons.visibility_outlined
+                                      : Icons.visibility_off_outlined,
+                                ),
+                              ),
+                              validator: (v) => Validators.confirmPassword(
+                                v,
+                                _newPasswordController.text,
+                                mismatchMessage: lang.t('passwords_mismatch'),
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            CustomButton(
+                              label: lang.t('reset_password_action'),
+                              isLoading: auth.isLoading,
+                              onPressed: _submit,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Center(
+                    child: TextButton.icon(
+                      onPressed: () {
+                        auth.clearErrors();
+                        Navigator.of(context).pushNamedAndRemoveUntil(
+                          RouteConfig.login,
+                          (_) => false,
+                        );
+                      },
+                      icon: const Icon(
+                        Icons.arrow_back_rounded,
+                        size: 16,
+                        color: ThemeConfig.primaryEmerald,
+                      ),
+                      label: Text(
+                        lang.t('back_to_sign_in'),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: ThemeConfig.primaryEmerald,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

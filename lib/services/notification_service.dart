@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../config/api_config.dart';
 import '../models/notification_model.dart';
 import 'api_service.dart';
@@ -16,10 +18,13 @@ class NotificationService {
         : (data is Map<String, dynamic> && data['content'] is List
             ? data['content'] as List
             : const []);
-    return list
+    final items = list
         .whereType<Map<String, dynamic>>()
-        .map(NotificationModel.fromJson)
         .toList();
+    if (kDebugMode && items.isNotEmpty) {
+      debugPrint('Notification sample JSON: ${items.first}');
+    }
+    return items.map(NotificationModel.fromJson).toList();
   }
 
   Future<int> fetchUnreadCount(String token) async {

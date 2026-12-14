@@ -45,15 +45,17 @@ class PaymentModel {
       paymentId: _asInt(json['paymentId'] ?? json['id']),
       contractId: _asInt(json['contractId']),
       roomTitle: (json['roomTitle'] ?? 'Monthly Rent') as String,
-      billingMonth: json['billingMonth'] != null
-          ? DateTime.tryParse(json['billingMonth'].toString())
+      billingMonth: (json['paymentMonth'] ?? json['billingMonth']) != null
+          ? DateTime.tryParse(
+              (json['paymentMonth'] ?? json['billingMonth']).toString(),
+            )
           : null,
       baseRent: base,
       waterFee: water,
       electricityFee: electric,
       otherFee: other,
       totalAmount: computedTotal,
-      status: (json['status'] ?? 'UNPAID') as String,
+      status: (json['status'] ?? json['paymentStatus'] ?? 'UNPAID').toString(),
       paymentMethod: (json['paymentMethod'] ?? '') as String,
       paidAt: json['paidAt'] != null
           ? DateTime.tryParse(json['paidAt'].toString())

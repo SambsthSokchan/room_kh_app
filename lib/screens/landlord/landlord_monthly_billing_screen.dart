@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -161,27 +162,77 @@ class _LandlordMonthlyBillingScreenState
             : provider.payments.where((p) => !p.isPaid).toList();
 
     return Scaffold(
+      backgroundColor: ThemeConfig.background,
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: SegmentedButton<String>(
-              segments: [
-                ButtonSegment<String>(
-                  value: 'UNPAID',
-                  label: Text(lang.t('unpaid_tab')),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    lang.t('monthly_bills_title'),
+                    style: const TextStyle(
+                      fontSize: 21,
+                      fontWeight: FontWeight.w800,
+                      color: ThemeConfig.textDark,
+                    ),
+                  ),
                 ),
-                ButtonSegment<String>(
-                  value: 'PAID',
-                  label: Text(lang.t('paid_tab')),
-                ),
-                ButtonSegment<String>(
-                  value: 'ALL',
-                  label: Text(lang.t('all_filter')),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: ThemeConfig.emeraldSoft,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    DateFormat('MMM yyyy').format(DateTime.now()),
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: ThemeConfig.primaryEmerald,
+                    ),
+                  ),
                 ),
               ],
-              selected: {_tab},
-              onSelectionChanged: (s) => setState(() => _tab = s.first),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+            child: Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: ThemeConfig.surfaceContainer,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _BillTabPill(
+                      label: lang.t('unpaid_tab'),
+                      selected: _tab == 'UNPAID',
+                      onTap: () => setState(() => _tab = 'UNPAID'),
+                    ),
+                  ),
+                  Expanded(
+                    child: _BillTabPill(
+                      label: lang.t('paid_tab'),
+                      selected: _tab == 'PAID',
+                      onTap: () => setState(() => _tab = 'PAID'),
+                    ),
+                  ),
+                  Expanded(
+                    child: _BillTabPill(
+                      label: lang.t('all_filter'),
+                      selected: _tab == 'ALL',
+                      onTap: () => setState(() => _tab = 'ALL'),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           Expanded(
@@ -269,6 +320,51 @@ class _LandlordMonthlyBillingScreenState
         },
         icon: const Icon(Icons.add_rounded),
         label: Text(lang.t('record_bill')),
+      ),
+    );
+  }
+}
+
+class _BillTabPill extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _BillTabPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        padding: const EdgeInsets.symmetric(vertical: 9),
+        decoration: BoxDecoration(
+          color: selected ? ThemeConfig.surfaceCard : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 4,
+                    offset: const Offset(0, 1),
+                  ),
+                ]
+              : null,
+        ),
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: selected ? ThemeConfig.textDark : ThemeConfig.textMuted,
+          ),
+        ),
       ),
     );
   }

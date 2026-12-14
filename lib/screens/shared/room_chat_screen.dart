@@ -33,6 +33,7 @@ class _RoomChatScreenState extends State<RoomChatScreen> {
         context.read<MessageProvider>().loadRoomMessages(
               token: token,
               roomId: widget.args.roomId,
+              renterId: widget.args.renterId,
               currentUserId: auth.user?.userId,
             );
       }
@@ -58,6 +59,7 @@ class _RoomChatScreenState extends State<RoomChatScreen> {
     await context.read<MessageProvider>().sendMessage(
           token: token,
           roomId: widget.args.roomId,
+          renterId: widget.args.renterId,
           roomTitle: widget.args.roomTitle,
           peerName: widget.args.peerName,
           content: text,
@@ -70,60 +72,162 @@ class _RoomChatScreenState extends State<RoomChatScreen> {
   Widget build(BuildContext context) {
     final lang = context.watch<LanguageProvider>();
     final provider = context.watch<MessageProvider>();
-    final messages = provider.messagesForRoom(widget.args.roomId);
+    final messages = provider.messagesForRoom(
+      widget.args.roomId,
+      renterId: widget.args.renterId,
+    );
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.args.peerName),
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 12),
-            child: Center(child: LanguageToggleChip()),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          if (provider.isFallback)
+      backgroundColor: ThemeConfig.background,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            // Stitch chat header
             Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              color: ThemeConfig.warningContainer,
-              child: Text(
-                lang.t('messaging_404_note'),
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: ThemeConfig.warningAmber,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          // Pinned compact room context card
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-            child: Card(
-              child: ListTile(
-                dense: true,
-                leading: const Icon(
-                  Icons.bedroom_parent_outlined,
-                  color: ThemeConfig.primaryEmerald,
-                ),
-                title: Text(
-                  widget.args.roomTitle,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                trailing: widget.args.monthlyRent != null
-                    ? Text(
-                        '${MoneyUtils.formatUsdCompact(widget.args.monthlyRent!)}${lang.t('per_mo_short')}',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w800,
-                          color: ThemeConfig.primaryEmerald,
+              color: ThemeConfig.surfaceCard,
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+              child: Row(
+                children: [
+                  Material(
+                    color: ThemeConfig.surfaceCard,
+                    shape: const CircleBorder(
+                      side: BorderSide(color: ThemeConfig.border),
+                    ),
+                    child: IconButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.arrow_back_rounded, size: 20),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                widget.args.peerName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                  color: ThemeConfig.textDark,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            const Icon(
+                              Icons.verified_rounded,
+                              size: 16,
+                              color: ThemeConfig.primaryEmerald,
+                            ),
+                          ],
                         ),
-                      )
-                    : null,
+                        Text(
+                          lang.t('active'),
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: ThemeConfig.primaryEmerald,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const LanguageToggleChip(),
+                ],
               ),
             ),
-          ),
+            const Divider(height: 1, color: ThemeConfig.border),
+            if (provider.isFallback)
+              Container(
+                width: double.infinity,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                color: ThemeConfig.warningContainer,
+                child: Text(
+                  lang.t('messaging_404_note'),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: ThemeConfig.warningAmber,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            // Pinned compact room context strip
+            Container(
+              color: ThemeConfig.surfaceCard,
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+              child: Row(
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: ThemeConfig.surfaceContainer,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(
+                      Icons.bedroom_parent_outlined,
+                      color: ThemeConfig.primaryEmerald,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.args.roomTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: ThemeConfig.textDark,
+                          ),
+                        ),
+                        if (widget.args.monthlyRent != null)
+                          Text(
+                            '${MoneyUtils.formatUsdCompact(widget.args.monthlyRent!)}${lang.t('per_mo_short')}',
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: ThemeConfig.primaryEmerald,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  OutlinedButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      minimumSize: Size.zero,
+                      side: const BorderSide(color: ThemeConfig.border),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    child: Text(
+                      lang.t('view_room'),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: ThemeConfig.textDark,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1, color: ThemeConfig.border),
           Expanded(
             child: messages.isEmpty
                 ? Center(
@@ -217,7 +321,8 @@ class _RoomChatScreenState extends State<RoomChatScreen> {
               ),
             ),
           ),
-        ],
+          ],
+        ),
       ),
     );
   }

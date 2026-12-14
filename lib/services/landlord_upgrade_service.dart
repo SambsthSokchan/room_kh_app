@@ -35,6 +35,7 @@ class LandlordUpgradeService {
     required String token,
     required String businessName,
     required String businessType,
+    required String contactNumber,
     required String city,
     required String district,
     required String address,
@@ -46,13 +47,14 @@ class LandlordUpgradeService {
     final body = <String, dynamic>{
       'businessName': businessName.trim(),
       'businessType': businessType,
+      'contactNumber': contactNumber.trim(),
       'city': city.trim(),
       'district': district.trim(),
-      'address': address.trim(),
+      'businessAddress': address.trim(),
       'idType': idType,
       'idNumber': idNumber.trim(),
       if (idDocumentPath != null && idDocumentPath.isNotEmpty)
-        'idDocumentUrl': idDocumentPath,
+        'idPhotoUrl': idDocumentPath,
       if (businessPhotoPath != null && businessPhotoPath.isNotEmpty)
         'businessPhotoUrl': businessPhotoPath,
     };

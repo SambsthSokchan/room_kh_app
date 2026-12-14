@@ -54,34 +54,72 @@ class _LandlordContractsListScreenState
             .toList();
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(lang.t('contracts_list_title')),
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 12),
-            child: Center(child: LanguageToggleChip()),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: Row(
-              children: ['ALL', 'ACTIVE', 'ENDED'].map((code) {
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: Text(code),
-                    selected: _filter == code,
-                    selectedColor: ThemeConfig.emeraldSoft,
-                    onSelected: (_) => setState(() => _filter = code),
+      backgroundColor: ThemeConfig.background,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+              child: Row(
+                children: [
+                  Material(
+                    color: ThemeConfig.surfaceCard,
+                    shape: const CircleBorder(
+                      side: BorderSide(color: ThemeConfig.border),
+                    ),
+                    child: IconButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.arrow_back_rounded, size: 20),
+                    ),
                   ),
-                );
-              }).toList(),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      lang.t('contracts_list_title'),
+                      style: const TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                        color: ThemeConfig.textDark,
+                      ),
+                    ),
+                  ),
+                  const LanguageToggleChip(),
+                ],
+              ),
             ),
-          ),
+            const Divider(height: 1, color: ThemeConfig.border),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: Row(
+                children: ['ALL', 'ACTIVE', 'ENDED'].map((code) {
+                  final selected = _filter == code;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ActionChip(
+                      label: Text(
+                        code,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: selected ? Colors.white : ThemeConfig.textDark,
+                        ),
+                      ),
+                      backgroundColor: selected
+                          ? ThemeConfig.primaryEmerald
+                          : ThemeConfig.surfaceCard,
+                      side: selected
+                          ? BorderSide.none
+                          : const BorderSide(color: ThemeConfig.border),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      onPressed: () => setState(() => _filter = code),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
           Expanded(
             child: provider.isLoading && provider.contracts.isEmpty
                 ? LoadingWidget(message: lang.t('loading'))
@@ -177,6 +215,7 @@ class _LandlordContractsListScreenState
                       ),
           ),
         ],
+        ),
       ),
     );
   }
@@ -263,68 +302,182 @@ class _LandlordContractManageScreenState
     final c = widget.contract;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(lang.t('manage_contract')),
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 12),
-            child: Center(child: LanguageToggleChip()),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      backgroundColor: ThemeConfig.background,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+              child: Row(
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          c.roomTitle,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
+                  Material(
+                    color: ThemeConfig.surfaceCard,
+                    shape: const CircleBorder(
+                      side: BorderSide(color: ThemeConfig.border),
+                    ),
+                    child: IconButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.arrow_back_rounded, size: 20),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      lang.t('manage_contract'),
+                      style: const TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                        color: ThemeConfig.textDark,
                       ),
-                      StatusBadge(status: c.status),
-                    ],
+                    ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    '${lang.t('lease_period')}: ${AppDateUtils.formatShortDate(c.startDate)} → ${AppDateUtils.formatShortDate(c.endDate)}',
+                  const LanguageToggleChip(),
+                ],
+              ),
+            ),
+            const Divider(height: 1, color: ThemeConfig.border),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  c.roomTitle,
+                                  style: const TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w700,
+                                    color: ThemeConfig.textDark,
+                                  ),
+                                ),
+                              ),
+                              StatusBadge(status: c.status),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: ThemeConfig.background,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        lang.t('lease_period'),
+                                        style: const TextStyle(
+                                          fontSize: 11.5,
+                                          color: ThemeConfig.textMuted,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        '${AppDateUtils.formatShortDate(c.startDate)} → ${AppDateUtils.formatShortDate(c.endDate)}',
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      lang.t('security_deposit'),
+                                      style: const TextStyle(
+                                        fontSize: 11.5,
+                                        color: ThemeConfig.textMuted,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      MoneyUtils.formatUsd(c.depositAmount),
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w800,
+                                        color: ThemeConfig.primaryEmerald,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${lang.t('monthly_rent_label')}: ${MoneyUtils.formatUsd(c.monthlyRent)}',
+                  const SizedBox(height: 14),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            lang.t('renew_contract'),
+                            style: const TextStyle(
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.w700,
+                              color: ThemeConfig.textDark,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          CustomButton(
+                            label: lang.t('renew_contract'),
+                            isLoading: _isWorking,
+                            onPressed: _renew,
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${lang.t('security_deposit')}: ${MoneyUtils.formatUsd(c.depositAmount)}',
+                  const SizedBox(height: 14),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            lang.t('close_contract'),
+                            style: const TextStyle(
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.w700,
+                              color: ThemeConfig.errorRed,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          CustomButton(
+                            label: lang.t('close_contract'),
+                            backgroundColor: ThemeConfig.errorRed,
+                            isLoading: _isWorking,
+                            onPressed: _close,
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ],
               ),
             ),
-          ),
-          const SizedBox(height: 20),
-          CustomButton(
-            label: lang.t('renew_contract'),
-            isLoading: _isWorking,
-            onPressed: _renew,
-          ),
-          const SizedBox(height: 12),
-          CustomButton(
-            label: lang.t('close_contract'),
-            outlined: true,
-            isLoading: _isWorking,
-            onPressed: _close,
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

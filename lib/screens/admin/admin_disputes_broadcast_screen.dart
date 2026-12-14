@@ -86,7 +86,37 @@ class _AdminDisputesBroadcastScreenState
     }
   }
 
-  Future<void> _reviewItem(String reviewPath, String status) async {
+  Future<void> _showReviewDialog({
+    required String reviewPath,
+    required String itemTitle,
+    required String defaultStatus,
+  }) async {
+    final lang = context.read<LanguageProvider>();
+    final result =
+        await showModalBottomSheet<({String status, String note})>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: ThemeConfig.surfaceCard,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => _ReviewQueueSheet(
+        itemTitle: itemTitle,
+        defaultStatus: defaultStatus,
+        lang: lang,
+      ),
+    );
+
+    if (result != null && mounted) {
+      await _reviewItem(reviewPath, result.status, note: result.note);
+    }
+  }
+
+  Future<void> _reviewItem(
+    String reviewPath,
+    String status, {
+    String note = 'Reviewed by admin',
+  }) async {
     final token = context.read<AuthProvider>().token;
     final lang = context.read<LanguageProvider>();
     if (token == null || token.isEmpty) return;
@@ -96,7 +126,7 @@ class _AdminDisputesBroadcastScreenState
             token: token,
             path: reviewPath,
             status: status,
-            note: 'Reviewed by admin',
+            note: note,
           );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -120,22 +150,45 @@ class _AdminDisputesBroadcastScreenState
     final provider = context.watch<AdminProvider>();
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-          child: SegmentedButton<int>(
-            segments: [
-              ButtonSegment<int>(
-                value: 0,
-                label: Text(lang.t('broadcast_tab')),
-              ),
-              ButtonSegment<int>(
-                value: 1,
-                label: Text(lang.t('disputes_reports_tab')),
-              ),
-            ],
-            selected: {_segment},
-            onSelectionChanged: (s) => setState(() => _segment = s.first),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+          child: Text(
+            lang.t('disputes_reports_tab'),
+            style: const TextStyle(
+              fontSize: 21,
+              fontWeight: FontWeight.w800,
+              color: ThemeConfig.textDark,
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+          child: Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: ThemeConfig.surfaceContainer,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _CommsTabPill(
+                    label: lang.t('broadcast_tab'),
+                    selected: _segment == 0,
+                    onTap: () => setState(() => _segment = 0),
+                  ),
+                ),
+                Expanded(
+                  child: _CommsTabPill(
+                    label: lang.t('disputes_reports_tab'),
+                    selected: _segment == 1,
+                    onTap: () => setState(() => _segment = 1),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         Expanded(
@@ -259,31 +312,58 @@ class _AdminDisputesBroadcastScreenState
       for (final r in provider.roomReports)
         (
           kind: 'ROOM_REPORT',
-          id: ((r['reportId'] ?? r['id'] ?? 0) as num).toInt(),
+          id: ((r['roomReportId'] ?? r['reportId'] ?? r['id'] ?? 0) as num)
+              .toInt(),
           title: (r['reason'] ?? 'Room Report').toString(),
           desc: (r['description'] ?? '').toString(),
           path: ApiConfig.reviewRoomReport(
-            ((r['reportId'] ?? r['id'] ?? 0) as num).toInt(),
+            ((r['roomReportId'] ?? r['reportId'] ?? r['id'] ?? 0) as num)
+                .toInt(),
           ),
         ),
       for (final d in provider.disputeReports)
         (
           kind: 'DISPUTE',
-          id: ((d['disputeId'] ?? d['id'] ?? 0) as num).toInt(),
-          title: (d['subject'] ?? d['title'] ?? 'Dispute').toString(),
-          desc: (d['description'] ?? '').toString(),
+          id: ((d['disputeReportId'] ?? d['disputeId'] ?? d['id'] ?? 0) as num)
+              .toInt(),
+          title: (d['subject'] ??
+                  d['title'] ??
+                  d['disputeType'] ??
+                  'Dispute')
+              .toString(),
+          desc: (d['disputeDescription'] ?? d['description'] ?? '').toString(),
           path: ApiConfig.reviewDisputeReport(
-            ((d['disputeId'] ?? d['id'] ?? 0) as num).toInt(),
+            ((d['disputeReportId'] ?? d['disputeId'] ?? d['id'] ?? 0) as num)
+                .toInt(),
           ),
         ),
       for (final s in provider.supportRequests)
         (
           kind: 'SUPPORT',
-          id: ((s['requestId'] ?? s['id'] ?? 0) as num).toInt(),
-          title: (s['subject'] ?? s['category'] ?? 'Support').toString(),
-          desc: (s['message'] ?? s['description'] ?? '').toString(),
+          id: ((s['supportId'] ??
+                  s['supportRequestId'] ??
+                  s['requestId'] ??
+                  s['id'] ??
+                  0) as num)
+              .toInt(),
+          title: (s['supportSubject'] ??
+                  s['subject'] ??
+                  s['supportCategory'] ??
+                  s['category'] ??
+                  'Support')
+              .toString(),
+          desc: (s['supportDescription'] ??
+                  s['message'] ??
+                  s['description'] ??
+                  '')
+              .toString(),
           path: ApiConfig.reviewSupportRequest(
-            ((s['requestId'] ?? s['id'] ?? 0) as num).toInt(),
+            ((s['supportId'] ??
+                    s['supportRequestId'] ??
+                    s['requestId'] ??
+                    s['id'] ??
+                    0) as num)
+                .toInt(),
           ),
         ),
     ];
@@ -338,16 +418,22 @@ class _AdminDisputesBroadcastScreenState
                             children: [
                               Expanded(
                                 child: OutlinedButton(
-                                  onPressed: () =>
-                                      _reviewItem(item.path, 'REJECTED'),
+                                  onPressed: () => _showReviewDialog(
+                                    reviewPath: item.path,
+                                    itemTitle: item.title,
+                                    defaultStatus: 'REJECTED',
+                                  ),
                                   child: Text(lang.t('reject')),
                                 ),
                               ),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: FilledButton(
-                                  onPressed: () =>
-                                      _reviewItem(item.path, 'RESOLVED'),
+                                  onPressed: () => _showReviewDialog(
+                                    reviewPath: item.path,
+                                    itemTitle: item.title,
+                                    defaultStatus: 'APPROVED',
+                                  ),
                                   child: Text(lang.t('resolve')),
                                 ),
                               ),
@@ -360,6 +446,178 @@ class _AdminDisputesBroadcastScreenState
                 );
               },
             ),
+    );
+  }
+}
+
+class _CommsTabPill extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _CommsTabPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        padding: const EdgeInsets.symmetric(vertical: 9),
+        decoration: BoxDecoration(
+          color: selected ? ThemeConfig.surfaceCard : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 4,
+                    offset: const Offset(0, 1),
+                  ),
+                ]
+              : null,
+        ),
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: selected ? ThemeConfig.textDark : ThemeConfig.textMuted,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ReviewQueueSheet extends StatefulWidget {
+  final String itemTitle;
+  final String defaultStatus;
+  final LanguageProvider lang;
+
+  const _ReviewQueueSheet({
+    required this.itemTitle,
+    required this.defaultStatus,
+    required this.lang,
+  });
+
+  @override
+  State<_ReviewQueueSheet> createState() => _ReviewQueueSheetState();
+}
+
+class _ReviewQueueSheetState extends State<_ReviewQueueSheet> {
+  final _noteCtrl = TextEditingController();
+  late String _selectedStatus = widget.defaultStatus;
+
+  @override
+  void dispose() {
+    _noteCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final lang = widget.lang;
+    final isReject = widget.defaultStatus == 'REJECTED';
+
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.only(
+          left: 20,
+          right: 20,
+          top: 20,
+          bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                isReject ? lang.t('reject') : lang.t('resolve'),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                widget.itemTitle,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: ThemeConfig.textMuted,
+                ),
+              ),
+              const SizedBox(height: 14),
+              if (!isReject) ...[
+                Row(
+                  children: ['APPROVED', 'REVIEWED'].map((statusOption) {
+                    final selected = _selectedStatus == statusOption;
+                    return Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                          right: statusOption == 'APPROVED' ? 8 : 0,
+                        ),
+                        child: _CommsTabPill(
+                          label: statusOption,
+                          selected: selected,
+                          onTap: () =>
+                              setState(() => _selectedStatus = statusOption),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 12),
+              ],
+              TextField(
+                controller: _noteCtrl,
+                maxLines: 3,
+                decoration: InputDecoration(
+                  labelText: lang.isKhmer
+                      ? 'កំណត់ចំណាំ (ស្រេចចិត្ត)'
+                      : 'Review note (optional)',
+                  hintText: 'Reviewed by admin',
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: Text(lang.isKhmer ? 'បោះបង់' : 'Cancel'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: () {
+                        final note = _noteCtrl.text.trim().isEmpty
+                            ? 'Reviewed by admin'
+                            : _noteCtrl.text.trim();
+                        Navigator.of(context).pop((
+                          status: _selectedStatus,
+                          note: note,
+                        ));
+                      },
+                      child: Text(
+                        isReject ? lang.t('reject') : lang.t('resolve'),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

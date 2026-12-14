@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../config/route_config.dart';
 import '../../config/theme_config.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/language_provider.dart';
@@ -9,7 +10,7 @@ import '../../utils/validators.dart';
 import '../../widgets/custom_button.dart';
 import '../../widgets/language_toggle_chip.dart';
 
-/// Edit Profile screen with English / ភាសាខ្មែរ cards and 404 fallback.
+/// Edit Profile screen matching the Stitch layout with avatar, language cards, and save button.
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
 
@@ -53,7 +54,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       language: lang.apiLanguage,
     );
 
-    if (!mounted || liveUpdated == null) return;
+    if (!mounted) return;
+    if (liveUpdated == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(auth.errorMessage ?? lang.t('unable_to_load_dashboard')),
+          backgroundColor: ThemeConfig.errorRed,
+        ),
+      );
+      return;
+    }
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -74,96 +84,233 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final lang = context.watch<LanguageProvider>();
+    final fullName = auth.user?.fullName ?? '';
+    final initials = fullName.trim().isNotEmpty
+        ? fullName
+            .trim()
+            .split(RegExp(r'\s+'))
+            .take(2)
+            .map((p) => p[0].toUpperCase())
+            .join()
+        : 'R';
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(lang.t('edit_profile_title')),
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 12),
-            child: Center(child: LanguageToggleChip()),
-          ),
-        ],
-      ),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
+      backgroundColor: ThemeConfig.background,
+      body: SafeArea(
+        child: Column(
           children: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    TextFormField(
-                      controller: _nameController,
-                      decoration: InputDecoration(
-                        labelText: lang.t('full_name'),
-                        prefixIcon: const Icon(Icons.person_outline),
-                      ),
-                      validator: (v) => Validators.requiredField(
-                        v,
-                        lang.t('full_name_required'),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+              child: Row(
+                children: [
+                  Material(
+                    color: ThemeConfig.surfaceCard,
+                    shape: const CircleBorder(
+                      side: BorderSide(color: ThemeConfig.border),
+                    ),
+                    child: IconButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.arrow_back_rounded, size: 20),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      lang.t('edit_profile_title'),
+                      style: const TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                        color: ThemeConfig.textDark,
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      controller: _phoneController,
-                      keyboardType: TextInputType.phone,
-                      decoration: InputDecoration(
-                        labelText: lang.t('phone_number'),
-                        prefixIcon: const Icon(Icons.phone_outlined),
-                      ),
-                      validator: (v) => Validators.requiredField(
-                        v,
-                        lang.t('phone_required'),
+                  ),
+                  const LanguageToggleChip(),
+                ],
+              ),
+            ),
+            const Divider(height: 1, color: ThemeConfig.border),
+            Expanded(
+              child: Form(
+                key: _formKey,
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    Center(
+                      child: Column(
+                        children: [
+                          Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              CircleAvatar(
+                                radius: 34,
+                                backgroundColor: ThemeConfig.emeraldSoft,
+                                child: Text(
+                                  initials,
+                                  style: const TextStyle(
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w800,
+                                    color: ThemeConfig.primaryEmerald,
+                                  ),
+                                ),
+                              ),
+                              Positioned(
+                                right: -2,
+                                bottom: -2,
+                                child: Container(
+                                  width: 24,
+                                  height: 24,
+                                  decoration: BoxDecoration(
+                                    color: ThemeConfig.primaryEmerald,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: Colors.white,
+                                      width: 2,
+                                    ),
+                                  ),
+                                  child: const Icon(
+                                    Icons.camera_alt_outlined,
+                                    color: Colors.white,
+                                    size: 12,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            fullName.isNotEmpty ? fullName : lang.t('profile'),
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: ThemeConfig.textDark,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text(
-                      lang.t('preferred_language'),
-                      style: const TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              lang.t('full_name'),
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: ThemeConfig.textDark,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            TextFormField(
+                              controller: _nameController,
+                              decoration: const InputDecoration(
+                                prefixIcon: Icon(Icons.person_outline),
+                              ),
+                              validator: (v) => Validators.requiredField(
+                                v,
+                                lang.t('full_name_required'),
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            Text(
+                              lang.t('phone_number'),
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: ThemeConfig.textDark,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            TextFormField(
+                              controller: _phoneController,
+                              keyboardType: TextInputType.phone,
+                              decoration: const InputDecoration(
+                                prefixIcon: Icon(Icons.phone_outlined),
+                              ),
+                              validator: (v) => Validators.requiredField(
+                                v,
+                                lang.t('phone_required'),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _LangCard(
-                            title: 'English',
-                            subtitle: 'EN',
-                            selected:
-                                _selectedCode == AppConstants.englishCode,
-                            onTap: () => setState(
-                              () => _selectedCode = AppConstants.englishCode,
+                    const SizedBox(height: 12),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              lang.t('preferred_language'),
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: ThemeConfig.textDark,
+                              ),
                             ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _LangCard(
-                            title: 'ភាសាខ្មែរ',
-                            subtitle: 'KH',
-                            selected: _selectedCode == AppConstants.khmerCode,
-                            onTap: () => setState(
-                              () => _selectedCode = AppConstants.khmerCode,
+                            const SizedBox(height: 10),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _LangCard(
+                                    title: 'English',
+                                    selected:
+                                        _selectedCode == AppConstants.englishCode,
+                                    onTap: () => setState(
+                                      () => _selectedCode =
+                                          AppConstants.englishCode,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: _LangCard(
+                                    title: 'ភាសាខ្មែរ',
+                                    selected:
+                                        _selectedCode == AppConstants.khmerCode,
+                                    onTap: () => setState(
+                                      () =>
+                                          _selectedCode = AppConstants.khmerCode,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
+                          ],
                         ),
-                      ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Card(
+                      child: ListTile(
+                        leading: const Icon(
+                          Icons.lock_outline_rounded,
+                          color: ThemeConfig.primaryEmerald,
+                        ),
+                        title: Text(
+                          lang.t('change_password_title'),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => Navigator.of(context)
+                            .pushNamed(RouteConfig.changePassword),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    CustomButton(
+                      label: lang.t('save_changes'),
+                      isLoading: auth.isLoading,
+                      onPressed: _save,
                     ),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: 20),
-            CustomButton(
-              label: lang.t('save_changes'),
-              isLoading: auth.isLoading,
-              onPressed: _save,
             ),
           ],
         ),
@@ -174,13 +321,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
 class _LangCard extends StatelessWidget {
   final String title;
-  final String subtitle;
   final bool selected;
   final VoidCallback onTap;
 
   const _LangCard({
     required this.title,
-    required this.subtitle,
     required this.selected,
     required this.onTap,
   });
@@ -191,18 +336,26 @@ class _LangCard extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
         decoration: BoxDecoration(
-          color:
-              selected ? ThemeConfig.emeraldSoft : ThemeConfig.surfaceContainer,
+          color: selected ? ThemeConfig.emeraldSoft : ThemeConfig.surfaceCard,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: selected ? ThemeConfig.primaryEmerald : ThemeConfig.border,
-            width: selected ? 1.6 : 1,
+            width: selected ? 1.5 : 1,
           ),
         ),
-        child: Column(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            if (selected) ...[
+              const Icon(
+                Icons.check_circle_outline_rounded,
+                size: 16,
+                color: ThemeConfig.primaryEmerald,
+              ),
+              const SizedBox(width: 6),
+            ],
             Text(
               title,
               style: TextStyle(
@@ -210,14 +363,6 @@ class _LangCard extends StatelessWidget {
                 color: selected
                     ? ThemeConfig.primaryEmerald
                     : ThemeConfig.textDark,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              subtitle,
-              style: const TextStyle(
-                fontSize: 12,
-                color: ThemeConfig.textMuted,
               ),
             ),
           ],

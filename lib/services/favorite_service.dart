@@ -1,6 +1,9 @@
+import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/api_config.dart';
+import '../config/app_config.dart';
 import '../models/room_model.dart';
 import 'api_service.dart';
 
@@ -41,7 +44,9 @@ class FavoriteService {
         await _saveLocalIds(ids);
         return (ids: ids, rooms: rooms);
       } on ApiException catch (e) {
-        if (e.statusCode != 404 && e.statusCode != 501) rethrow;
+        if (e.statusCode != 403 && e.statusCode != 404 && e.statusCode != 501) {
+          rethrow;
+        }
       }
     }
 
@@ -58,7 +63,9 @@ class FavoriteService {
       try {
         await _apiService.post(ApiConfig.favoriteByRoom(roomId), token: token);
       } on ApiException catch (e) {
-        if (e.statusCode != 404 && e.statusCode != 501) rethrow;
+        if (e.statusCode != 403 && e.statusCode != 404 && e.statusCode != 501) {
+          rethrow;
+        }
       }
     }
   }
@@ -75,21 +82,40 @@ class FavoriteService {
           token: token,
         );
       } on ApiException catch (e) {
-        if (e.statusCode != 404 && e.statusCode != 501) rethrow;
+        if (e.statusCode != 403 && e.statusCode != 404 && e.statusCode != 501) {
+          rethrow;
+        }
       }
     }
   }
 
+  Future<String> _resolveKey(SharedPreferences prefs) async {
+    final rawUser = prefs.getString(AppConfig.userStorageKey);
+    if (rawUser != null && rawUser.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(rawUser);
+        if (decoded is Map<String, dynamic> && decoded['userId'] != null) {
+          return '${_localFavoritesKey}_${decoded['userId']}';
+        }
+      } catch (_) {
+        // Ignore malformed cached user JSON.
+      }
+    }
+    return '${_localFavoritesKey}_guest';
+  }
+
   Future<Set<int>> _loadLocalIds() async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getStringList(_localFavoritesKey) ?? const [];
+    final key = await _resolveKey(prefs);
+    final raw = prefs.getStringList(key) ?? const [];
     return raw.map(int.tryParse).whereType<int>().toSet();
   }
 
   Future<void> _saveLocalIds(Set<int> ids) async {
     final prefs = await SharedPreferences.getInstance();
+    final key = await _resolveKey(prefs);
     await prefs.setStringList(
-      _localFavoritesKey,
+      key,
       ids.map((id) => id.toString()).toList(),
     );
   }

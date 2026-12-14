@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -46,7 +49,7 @@ class RoomCard extends StatelessWidget {
               children: [
                 AspectRatio(
                   aspectRatio: 16 / 9,
-                  child: _RoomThumbnail(photoUrl: room.primaryPhotoUrl),
+                  child: RoomThumbnail(photoUrl: room.primaryPhotoUrl),
                 ),
                 Positioned(
                   top: 10,
@@ -183,7 +186,7 @@ class RoomCompactCard extends StatelessWidget {
                 child: SizedBox(
                   width: 96,
                   height: 96,
-                  child: _RoomThumbnail(photoUrl: room.primaryPhotoUrl),
+                  child: RoomThumbnail(photoUrl: room.primaryPhotoUrl),
                 ),
               ),
               const SizedBox(width: 12),
@@ -332,15 +335,27 @@ class _StarRatingPill extends StatelessWidget {
   }
 }
 
-class _RoomThumbnail extends StatelessWidget {
+class RoomThumbnail extends StatelessWidget {
   final String? photoUrl;
+  final double iconSize;
 
-  const _RoomThumbnail({required this.photoUrl});
+  const RoomThumbnail({
+    super.key,
+    required this.photoUrl,
+    this.iconSize = 36,
+  });
 
   @override
   Widget build(BuildContext context) {
     if (photoUrl == null || photoUrl!.isEmpty) {
       return _placeholder();
+    }
+    if (!photoUrl!.startsWith('http') && !kIsWeb) {
+      return Image.file(
+        File(photoUrl!),
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => _placeholder(),
+      );
     }
     return CachedNetworkImage(
       imageUrl: photoUrl!,
@@ -353,10 +368,10 @@ class _RoomThumbnail extends StatelessWidget {
   Widget _placeholder() {
     return Container(
       color: ThemeConfig.surfaceContainer,
-      child: const Center(
+      child: Center(
         child: Icon(
           Icons.bedroom_parent_outlined,
-          size: 36,
+          size: iconSize,
           color: ThemeConfig.textMuted,
         ),
       ),

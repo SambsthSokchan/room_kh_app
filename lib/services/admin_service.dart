@@ -77,7 +77,9 @@ class AdminService {
           .map(UserModel.fromJson)
           .toList();
     } on ApiException catch (e) {
-      if (e.statusCode == 404 || e.statusCode == 405) return const [];
+      if (e.statusCode == 403 || e.statusCode == 404 || e.statusCode == 405) {
+        return const [];
+      }
       rethrow;
     }
   }
@@ -144,7 +146,9 @@ class AdminService {
       final data = await _apiService.get(path, token: token);
       return _unwrapList(data).whereType<Map<String, dynamic>>().toList();
     } on ApiException catch (e) {
-      if (e.statusCode == 404 || e.statusCode == 405) return const [];
+      if (e.statusCode == 403 || e.statusCode == 404 || e.statusCode == 405) {
+        return const [];
+      }
       rethrow;
     }
   }
@@ -160,9 +164,7 @@ class AdminService {
       token: token,
       body: {
         'status': status,
-        'decision': status,
-        'note': note.trim(),
-        'adminNote': note.trim(),
+        if (note.trim().isNotEmpty) 'reviewNote': note.trim(),
       },
     );
   }
@@ -175,7 +177,29 @@ class AdminService {
           .map(RoomModel.fromJson)
           .toList();
     } on ApiException catch (e) {
-      if (e.statusCode == 404 || e.statusCode == 405) return const [];
+      if (e.statusCode == 403 || e.statusCode == 404 || e.statusCode == 405) {
+        final results = await Future.wait([
+          fetchPendingRooms(token).catchError((_) => <RoomModel>[]),
+          _apiService
+              .get(
+                ApiConfig.publicRooms,
+                token: token,
+                queryParameters: {'page': '0', 'size': '50'},
+              )
+              .then(
+                (data) => _unwrapList(data)
+                    .whereType<Map<String, dynamic>>()
+                    .map(RoomModel.fromJson)
+                    .toList(),
+              )
+              .catchError((_) => <RoomModel>[]),
+        ]);
+        final byId = <int, RoomModel>{};
+        for (final r in [...results[0], ...results[1]]) {
+          byId[r.roomId] = r;
+        }
+        return byId.values.toList();
+      }
       rethrow;
     }
   }
@@ -189,7 +213,9 @@ class AdminService {
           .map(PaymentModel.fromJson)
           .toList();
     } on ApiException catch (e) {
-      if (e.statusCode == 404 || e.statusCode == 405) return const [];
+      if (e.statusCode == 403 || e.statusCode == 404 || e.statusCode == 405) {
+        return const [];
+      }
       rethrow;
     }
   }

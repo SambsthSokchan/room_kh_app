@@ -131,128 +131,255 @@ class _RecordMonthlyBillScreenState extends State<RecordMonthlyBillScreen> {
     final contracts = context.watch<LandlordProvider>().contracts;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(lang.t('record_bill')),
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 12),
-            child: Center(child: LanguageToggleChip()),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+      backgroundColor: ThemeConfig.background,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+              child: Row(
                 children: [
-                  DropdownButtonFormField<int>(
-                    initialValue: _selectedContract?.contractId,
-                    decoration: InputDecoration(
-                      labelText: lang.t('select_contract'),
+                  Material(
+                    color: ThemeConfig.surfaceCard,
+                    shape: const CircleBorder(
+                      side: BorderSide(color: ThemeConfig.border),
                     ),
-                    items: contracts
-                        .map(
-                          (c) => DropdownMenuItem<int>(
-                            value: c.contractId,
-                            child: Text('${c.roomTitle} (${c.renterName})'),
+                    child: IconButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.arrow_back_rounded, size: 20),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      lang.t('record_bill'),
+                      style: const TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                        color: ThemeConfig.textDark,
+                      ),
+                    ),
+                  ),
+                  const LanguageToggleChip(),
+                ],
+              ),
+            ),
+            const Divider(height: 1, color: ThemeConfig.border),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          DropdownButtonFormField<int>(
+                            initialValue: _selectedContract?.contractId,
+                            decoration: InputDecoration(
+                              labelText: lang.t('select_contract'),
+                            ),
+                            items: contracts
+                                .map(
+                                  (c) => DropdownMenuItem<int>(
+                                    value: c.contractId,
+                                    child: Text(
+                                      '${c.roomTitle} (${c.renterName})',
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: contracts.isEmpty
+                                ? null
+                                : (id) {
+                                    final match = contracts.firstWhere(
+                                      (c) => c.contractId == id,
+                                    );
+                                    setState(() {
+                                      _selectedContract = match;
+                                      _baseRentCtrl.text =
+                                          match.monthlyRent.toStringAsFixed(2);
+                                    });
+                                  },
                           ),
-                        )
-                        .toList(),
-                    onChanged: (id) {
-                      final match = contracts.firstWhere(
-                        (c) => c.contractId == id,
-                      );
-                      setState(() {
-                        _selectedContract = match;
-                        _baseRentCtrl.text =
-                            match.monthlyRent.toStringAsFixed(2);
-                      });
-                    },
+                          if (contracts.isEmpty) ...[
+                            const SizedBox(height: 8),
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: ThemeConfig.warningContainer,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                lang.t('no_contracts_desc'),
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: ThemeConfig.warningAmber,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 12),
+                          InkWell(
+                            onTap: _pickMonth,
+                            borderRadius: BorderRadius.circular(12),
+                            child: InputDecorator(
+                              decoration: InputDecoration(
+                                labelText: lang.t('billing_month'),
+                                suffixIcon:
+                                    const Icon(Icons.edit_calendar_outlined),
+                              ),
+                              child: Text(
+                                AppDateUtils.formatMonthYear(_billingMonth),
+                                style: const TextStyle(
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 12),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(lang.t('billing_month')),
-                    subtitle: Text(AppDateUtils.formatMonthYear(_billingMonth)),
-                    trailing: const Icon(Icons.edit_calendar_outlined),
-                    onTap: _pickMonth,
-                  ),
-                  const SizedBox(height: 8),
-                  TextField(
-                    controller: _baseRentCtrl,
-                    keyboardType: TextInputType.number,
-                    onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(labelText: lang.t('base_rent')),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _waterCtrl,
-                          keyboardType: TextInputType.number,
-                          onChanged: (_) => setState(() {}),
-                          decoration:
-                              InputDecoration(labelText: lang.t('water_fee')),
-                        ),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  lang.t('monthly_bills_title'),
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                    color: ThemeConfig.textDark,
+                                  ),
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: ThemeConfig.surfaceContainer,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: const Text(
+                                  'USD (\$)',
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: ThemeConfig.textMuted,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 14),
+                          TextField(
+                            controller: _baseRentCtrl,
+                            keyboardType: TextInputType.number,
+                            onChanged: (_) => setState(() {}),
+                            decoration: InputDecoration(
+                              labelText: lang.t('base_rent'),
+                              prefixText: '\$ ',
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: _waterCtrl,
+                            keyboardType: TextInputType.number,
+                            onChanged: (_) => setState(() {}),
+                            decoration: InputDecoration(
+                              labelText: lang.t('water_fee'),
+                              prefixText: '\$ ',
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: _electricCtrl,
+                            keyboardType: TextInputType.number,
+                            onChanged: (_) => setState(() {}),
+                            decoration: InputDecoration(
+                              labelText: lang.t('electricity_fee'),
+                              prefixText: '\$ ',
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: _otherCtrl,
+                            keyboardType: TextInputType.number,
+                            onChanged: (_) => setState(() {}),
+                            decoration: InputDecoration(
+                              labelText: lang.t('other_fees'),
+                              prefixText: '\$ ',
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: TextField(
-                          controller: _electricCtrl,
-                          keyboardType: TextInputType.number,
-                          onChanged: (_) => setState(() {}),
-                          decoration: InputDecoration(
-                            labelText: lang.t('electricity_fee'),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: ThemeConfig.emeraldSoft,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: ThemeConfig.primaryEmerald.withValues(alpha: 0.25),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            lang.t('total_amount'),
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: ThemeConfig.primaryEmerald,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: _otherCtrl,
-                    keyboardType: TextInputType.number,
-                    onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(labelText: lang.t('other_fees')),
-                  ),
-                  const Divider(height: 24),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          lang.t('total_amount'),
+                        Text(
+                          MoneyUtils.formatUsd(_total),
                           style: const TextStyle(
-                            fontSize: 16,
+                            fontSize: 21,
                             fontWeight: FontWeight.w800,
+                            color: ThemeConfig.primaryEmerald,
                           ),
                         ),
-                      ),
-                      Text(
-                        MoneyUtils.formatUsd(_total),
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
-                          color: ThemeConfig.primaryEmerald,
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+          decoration: const BoxDecoration(
+            color: ThemeConfig.surfaceCard,
+            border: Border(top: BorderSide(color: ThemeConfig.border)),
           ),
-          const SizedBox(height: 20),
-          CustomButton(
+          child: CustomButton(
             label: lang.t('submit_bill'),
+            icon: Icons.receipt_long_outlined,
             isLoading: _isSubmitting,
             onPressed: _selectedContract == null ? null : _submit,
           ),
-        ],
+        ),
       ),
     );
   }

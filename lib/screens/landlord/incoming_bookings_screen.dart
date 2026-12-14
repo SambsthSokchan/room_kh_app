@@ -51,6 +51,7 @@ class _IncomingBookingsScreenState extends State<IncomingBookingsScreen> {
     final dueDayCtrl = TextEditingController(text: '5');
     final termsCtrl = TextEditingController();
     bool submitting = false;
+    String? sheetError;
 
     await showModalBottomSheet<void>(
       context: context,
@@ -143,12 +144,36 @@ class _IncomingBookingsScreenState extends State<IncomingBookingsScreen> {
                       labelText: lang.t('contract_terms'),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
+                  if (sheetError != null) ...[
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: ThemeConfig.errorRed.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: ThemeConfig.errorRed.withValues(alpha: 0.4),
+                        ),
+                      ),
+                      child: Text(
+                        sheetError!,
+                        style: const TextStyle(
+                          color: ThemeConfig.errorRed,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   CustomButton(
                     label: lang.t('create_contract'),
                     isLoading: submitting,
                     onPressed: () async {
-                      setSheetState(() => submitting = true);
+                      setSheetState(() {
+                        submitting = true;
+                        sheetError = null;
+                      });
                       try {
                         final dueDay = (int.tryParse(dueDayCtrl.text) ?? 5)
                             .clamp(1, 28);
@@ -173,14 +198,19 @@ class _IncomingBookingsScreenState extends State<IncomingBookingsScreen> {
                         );
                         await _refresh();
                       } on ApiException catch (e) {
-                        setSheetState(() => submitting = false);
-                        if (!mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(e.message),
-                            backgroundColor: ThemeConfig.errorRed,
-                          ),
-                        );
+                        if (ctx.mounted) {
+                          setSheetState(() {
+                            submitting = false;
+                            sheetError = e.message;
+                          });
+                        }
+                      } catch (e) {
+                        if (ctx.mounted) {
+                          setSheetState(() {
+                            submitting = false;
+                            sheetError = 'Unexpected error: $e';
+                          });
+                        }
                       }
                     },
                   ),
@@ -222,9 +252,23 @@ class _IncomingBookingsScreenState extends State<IncomingBookingsScreen> {
       onRefresh: _refresh,
       child: ListView.builder(
         padding: const EdgeInsets.all(16),
-        itemCount: provider.bookings.length,
+        itemCount: provider.bookings.length + 1,
         itemBuilder: (context, index) {
-          final b = provider.bookings[index];
+          if (index == 0) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: Text(
+                lang.t('bookings'),
+                style: const TextStyle(
+                  fontSize: 21,
+                  fontWeight: FontWeight.w800,
+                  color: ThemeConfig.textDark,
+                ),
+              ),
+            );
+          }
+
+          final b = provider.bookings[index - 1];
           final isPending = b.status.toUpperCase() == 'PENDING';
           return Padding(
             padding: const EdgeInsets.only(bottom: 12),
@@ -242,27 +286,111 @@ class _IncomingBookingsScreenState extends State<IncomingBookingsScreen> {
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
+                              color: ThemeConfig.textDark,
                             ),
                           ),
                         ),
                         StatusBadge(status: b.status),
                       ],
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 4),
                     Text(
-                      '${lang.t('move_in_date')}: ${AppDateUtils.formatShortDate(b.moveInDate)} • ${MoneyUtils.formatUsdCompact(b.monthlyRent)}${lang.t('per_mo_short')}',
+                      '${b.roomTitle} • ${MoneyUtils.formatUsdCompact(b.monthlyRent)}${lang.t('per_mo_short')}',
                       style: const TextStyle(
                         fontSize: 13,
-                        color: ThemeConfig.textMuted,
+                        fontWeight: FontWeight.w600,
+                        color: ThemeConfig.primaryEmerald,
                       ),
                     ),
-                    if (b.contactPhone.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        '${lang.t('contact_phone')}: ${b.contactPhone}',
-                        style: const TextStyle(fontSize: 13),
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: ThemeConfig.background,
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                    ],
+                      child: Column(
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      lang.t('move_in_date'),
+                                      style: const TextStyle(
+                                        fontSize: 11.5,
+                                        color: ThemeConfig.textMuted,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      AppDateUtils.formatShortDate(b.moveInDate),
+                                      style: const TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: ThemeConfig.textDark,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      lang.t('occupants_count'),
+                                      style: const TextStyle(
+                                        fontSize: 11.5,
+                                        color: ThemeConfig.textMuted,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '${b.occupantCount}',
+                                      style: const TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: ThemeConfig.textDark,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (b.contactPhone.isNotEmpty) ...[
+                            const SizedBox(height: 8),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    lang.t('contact_phone'),
+                                    style: const TextStyle(
+                                      fontSize: 11.5,
+                                      color: ThemeConfig.textMuted,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    b.contactPhone,
+                                    style: const TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: ThemeConfig.textDark,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
                     if (isPending) ...[
                       const SizedBox(height: 12),
                       Row(

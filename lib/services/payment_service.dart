@@ -9,7 +9,16 @@ class PaymentService {
   PaymentService({required this._apiService});
 
   Future<List<PaymentModel>> fetchMyPayments(String token) async {
-    final data = await _apiService.get(ApiConfig.myPayments, token: token);
+    dynamic data;
+    try {
+      data = await _apiService.get(ApiConfig.myPayments, token: token);
+    } on ApiException catch (e) {
+      if (e.statusCode == 403 || e.statusCode == 404) {
+        data = await _apiService.get('/api/payments/me', token: token);
+      } else {
+        rethrow;
+      }
+    }
     return _parsePayments(data);
   }
 

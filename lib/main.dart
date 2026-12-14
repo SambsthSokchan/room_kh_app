@@ -164,6 +164,7 @@ class RoomKhApp extends StatelessWidget {
           return MaterialApp(
             title: 'RoomKH',
             debugShowCheckedModeBanner: false,
+            scrollBehavior: const _NoStretchScrollBehavior(),
             theme: ThemeConfig.buildLightTheme(isKhmer: lang.isKhmer),
             initialRoute: RouteConfig.splash,
             routes: {
@@ -275,5 +276,19 @@ class RoomKhApp extends StatelessWidget {
         },
       ),
     );
+  }
+}
+
+/// Disables the Material 3 vertical stretch overscroll effect across the app.
+class _NoStretchScrollBehavior extends MaterialScrollBehavior {
+  const _NoStretchScrollBehavior();
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) {
+    return child;
   }
 }

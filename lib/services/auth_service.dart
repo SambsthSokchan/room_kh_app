@@ -162,7 +162,9 @@ class AuthService {
       );
       return UserModel.fromJson((data as Map<String, dynamic>?) ?? const {});
     } on ApiException catch (e) {
-      if (e.statusCode == 404 || e.statusCode == 405) return null;
+      if (e.statusCode == 403 || e.statusCode == 404 || e.statusCode == 405) {
+        return null;
+      }
       rethrow;
     }
   }

@@ -21,10 +21,9 @@ class BookingService {
       'roomId': roomId,
       'moveInDate': _formatIsoDate(moveInDate),
       if (moveOutDate != null) 'moveOutDate': _formatIsoDate(moveOutDate),
-      'occupantCount': occupantCount,
-      'headcount': occupantCount,
-      'contactPhone': contactPhone.trim(),
-      if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
+      'tenantHeadcount': occupantCount,
+      'contactNumber': contactPhone.trim(),
+      if (note != null && note.trim().isNotEmpty) 'bookingNote': note.trim(),
     };
     final data = await _apiService.post(
       ApiConfig.bookings,

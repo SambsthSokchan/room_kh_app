@@ -7,6 +7,7 @@ class CustomButton extends StatelessWidget {
   final bool isLoading;
   final bool outlined;
   final IconData? icon;
+  final Color? backgroundColor;
 
   const CustomButton({
     super.key,
@@ -15,6 +16,7 @@ class CustomButton extends StatelessWidget {
     this.isLoading = false,
     this.outlined = false,
     this.icon,
+    this.backgroundColor,
   });
 
   @override
@@ -66,6 +68,9 @@ class CustomButton extends StatelessWidget {
 
     return FilledButton(
       onPressed: effectiveOnPressed,
+      style: backgroundColor != null
+          ? FilledButton.styleFrom(backgroundColor: backgroundColor)
+          : null,
       child: child,
     );
   }

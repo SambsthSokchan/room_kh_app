@@ -2,6 +2,7 @@
 class RentalContractModel {
   final int contractId;
   final int roomId;
+  final int landlordId;
   final String roomTitle;
   final String landlordName;
   final String landlordPhone;
@@ -17,6 +18,7 @@ class RentalContractModel {
   const RentalContractModel({
     required this.contractId,
     required this.roomId,
+    this.landlordId = 0,
     required this.roomTitle,
     required this.landlordName,
     required this.landlordPhone,
@@ -34,6 +36,11 @@ class RentalContractModel {
     return RentalContractModel(
       contractId: _asInt(json['contractId'] ?? json['id']),
       roomId: _asInt(json['roomId']),
+      landlordId: _asInt(
+        json['landlordId'] ??
+            json['landlordProfileId'] ??
+            json['landlordUserId'],
+      ),
       roomTitle: (json['roomTitle'] ?? 'Room') as String,
       landlordName:
           (json['landlordName'] ?? json['landlordBusinessName'] ?? '') as String,

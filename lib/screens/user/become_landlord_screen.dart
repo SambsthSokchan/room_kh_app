@@ -26,13 +26,14 @@ class BecomeLandlordScreen extends StatefulWidget {
 class _BecomeLandlordScreenState extends State<BecomeLandlordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _businessNameController = TextEditingController();
+  final _contactNumberController = TextEditingController();
   final _cityController = TextEditingController(text: 'Phnom Penh');
   final _districtController = TextEditingController();
   final _addressController = TextEditingController();
   final _idNumberController = TextEditingController();
   final _picker = ImagePicker();
 
-  String _businessType = 'INDIVIDUAL';
+  String _businessType = 'RENTAL_HOUSE';
   String _idType = 'NATIONAL_ID';
   XFile? _idPhoto;
   XFile? _businessPhoto;
@@ -41,6 +42,8 @@ class _BecomeLandlordScreenState extends State<BecomeLandlordScreen> {
   @override
   void initState() {
     super.initState();
+    _contactNumberController.text =
+        context.read<AuthProvider>().user?.phoneNumber ?? '';
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final token = context.read<AuthProvider>().token;
       if (token != null && token.isNotEmpty) {
@@ -52,6 +55,7 @@ class _BecomeLandlordScreenState extends State<BecomeLandlordScreen> {
   @override
   void dispose() {
     _businessNameController.dispose();
+    _contactNumberController.dispose();
     _cityController.dispose();
     _districtController.dispose();
     _addressController.dispose();
@@ -81,12 +85,32 @@ class _BecomeLandlordScreenState extends State<BecomeLandlordScreen> {
     final lang = context.read<LanguageProvider>();
     if (token == null || token.isEmpty) return;
 
+    if (_idPhoto == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(lang.t('upload_id_photo')),
+          backgroundColor: ThemeConfig.errorRed,
+        ),
+      );
+      return;
+    }
+
+    final safeBusinessType = const {
+      'RENTAL_HOUSE',
+      'BOARDING_HOUSE',
+      'APARTMENT',
+      'OTHER',
+    }.contains(_businessType)
+        ? _businessType
+        : 'RENTAL_HOUSE';
+
     setState(() => _isSubmitting = true);
     try {
       await context.read<LandlordUpgradeService>().submitRequest(
             token: token,
             businessName: _businessNameController.text,
-            businessType: _businessType,
+            businessType: safeBusinessType,
+            contactNumber: _contactNumberController.text,
             city: _cityController.text,
             district: _districtController.text,
             address: _addressController.text,
@@ -124,20 +148,87 @@ class _BecomeLandlordScreenState extends State<BecomeLandlordScreen> {
     final latest = requests.isNotEmpty ? requests.first : null;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(lang.t('become_landlord_title')),
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 12),
-            child: Center(child: LanguageToggleChip()),
-          ),
-        ],
-      ),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
+      backgroundColor: ThemeConfig.background,
+      body: SafeArea(
+        child: Column(
           children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+              child: Row(
+                children: [
+                  Material(
+                    color: ThemeConfig.surfaceCard,
+                    shape: const CircleBorder(
+                      side: BorderSide(color: ThemeConfig.border),
+                    ),
+                    child: IconButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.arrow_back_rounded, size: 20),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      lang.t('become_landlord_title'),
+                      style: const TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                        color: ThemeConfig.textDark,
+                      ),
+                    ),
+                  ),
+                  const LanguageToggleChip(),
+                ],
+              ),
+            ),
+            const Divider(height: 1, color: ThemeConfig.border),
+            Expanded(
+              child: Form(
+                key: _formKey,
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: ThemeConfig.emeraldSoft,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            lang.t('become_landlord_title'),
+                            style: const TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w800,
+                              color: ThemeConfig.primaryEmerald,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.check_circle_outline_rounded,
+                                size: 16,
+                                color: ThemeConfig.primaryEmerald,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  lang.t('become_landlord_banner_desc'),
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    color: ThemeConfig.textDark,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
             if (latest != null) ...[
               Card(
                 color: ThemeConfig.warningContainer.withValues(alpha: 0.6),
@@ -194,19 +285,46 @@ class _BecomeLandlordScreenState extends State<BecomeLandlordScreen> {
                       ),
                     ),
                     const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _contactNumberController,
+                      keyboardType: TextInputType.phone,
+                      decoration: InputDecoration(
+                        labelText: lang.t('contact_phone'),
+                      ),
+                      validator: (v) => Validators.requiredField(
+                        v,
+                        lang.t('phone_required'),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
-                      initialValue: _businessType,
+                      initialValue: const {
+                        'RENTAL_HOUSE',
+                        'BOARDING_HOUSE',
+                        'APARTMENT',
+                        'OTHER',
+                      }.contains(_businessType)
+                          ? _businessType
+                          : 'RENTAL_HOUSE',
                       decoration: InputDecoration(
                         labelText: lang.t('business_type'),
                       ),
                       items: [
-                        DropdownMenuItem(
-                          value: 'INDIVIDUAL',
-                          child: Text(lang.t('business_individual')),
+                        const DropdownMenuItem(
+                          value: 'RENTAL_HOUSE',
+                          child: Text('Rental House'),
+                        ),
+                        const DropdownMenuItem(
+                          value: 'BOARDING_HOUSE',
+                          child: Text('Boarding House'),
                         ),
                         DropdownMenuItem(
-                          value: 'COMPANY',
-                          child: Text(lang.t('business_company')),
+                          value: 'APARTMENT',
+                          child: Text(lang.t('room_type_apartment')),
+                        ),
+                        DropdownMenuItem(
+                          value: 'OTHER',
+                          child: Text(lang.t('other')),
                         ),
                       ],
                       onChanged: (v) {
@@ -326,6 +444,10 @@ class _BecomeLandlordScreenState extends State<BecomeLandlordScreen> {
               label: lang.t('submit_upgrade_request'),
               isLoading: _isSubmitting,
               onPressed: _submit,
+            ),
+                  ],
+                ),
+              ),
             ),
           ],
         ),

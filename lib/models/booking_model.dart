@@ -37,16 +37,21 @@ class BookingModel {
       roomTitle: (json['roomTitle'] ?? json['roomName'] ?? 'Room') as String,
       roomDistrict: (json['roomDistrict'] ?? json['district'] ?? '') as String,
       monthlyRent: _asDouble(json['monthlyRent'] ?? json['rentAmount']),
-      status: (json['status'] ?? 'PENDING') as String,
+      status: (json['status'] ?? json['bookingStatus'] ?? 'PENDING').toString(),
       moveInDate: json['moveInDate'] != null
           ? DateTime.tryParse(json['moveInDate'].toString())
           : null,
       moveOutDate: json['moveOutDate'] != null
           ? DateTime.tryParse(json['moveOutDate'].toString())
           : null,
-      occupantCount: _asInt(json['occupantCount'] ?? json['headcount'], 1),
-      contactPhone: (json['contactPhone'] ?? '') as String,
-      note: (json['note'] ?? json['message'] ?? '') as String,
+      occupantCount: _asInt(
+        json['tenantHeadcount'] ?? json['occupantCount'] ?? json['headcount'],
+        1,
+      ),
+      contactPhone:
+          (json['contactNumber'] ?? json['contactPhone'] ?? '') as String,
+      note:
+          (json['bookingNote'] ?? json['note'] ?? json['message'] ?? '') as String,
       rejectionOrCancelReason:
           (json['rejectionReason'] ?? json['cancelReason'] ?? '') as String,
       createdAt: json['createdAt'] != null

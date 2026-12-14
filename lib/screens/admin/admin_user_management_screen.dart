@@ -200,7 +200,32 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  lang.t('user_management_title'),
+                  style: const TextStyle(
+                    fontSize: 21,
+                    fontWeight: FontWeight.w800,
+                    color: ThemeConfig.textDark,
+                  ),
+                ),
+              ),
+              Text(
+                '${filtered.length}',
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                  color: ThemeConfig.textMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
           child: TextField(
             controller: _searchController,
             onChanged: (_) => setState(() {}),
@@ -215,13 +240,28 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
           child: Row(
             children: ['ALL', 'RENTER', 'LANDLORD', 'ADMIN'].map((role) {
+              final selected = _roleFilter == role;
               return Padding(
                 padding: const EdgeInsets.only(right: 8),
-                child: ChoiceChip(
-                  label: Text(role),
-                  selected: _roleFilter == role,
-                  selectedColor: ThemeConfig.emeraldSoft,
-                  onSelected: (_) => setState(() => _roleFilter = role),
+                child: ActionChip(
+                  label: Text(
+                    role,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: selected ? Colors.white : ThemeConfig.textDark,
+                    ),
+                  ),
+                  backgroundColor: selected
+                      ? ThemeConfig.primaryEmerald
+                      : ThemeConfig.surfaceCard,
+                  side: selected
+                      ? BorderSide.none
+                      : const BorderSide(color: ThemeConfig.border),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  onPressed: () => setState(() => _roleFilter = role),
                 ),
               );
             }).toList(),

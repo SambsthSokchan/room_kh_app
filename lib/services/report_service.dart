@@ -32,18 +32,26 @@ class ReportService {
 
   Future<void> submitDisputeReport({
     required String token,
+    int? landlordId,
     int? contractId,
+    required String disputeType,
     required String subject,
     required String description,
+    String? evidenceImagePath,
   }) async {
     await _apiService.post(
       ApiConfig.disputeReports,
       token: token,
       body: {
-        'contractId': ?contractId,
+        if (landlordId != null && landlordId > 0) 'landlordId': landlordId,
+        if (contractId != null) 'contractId': contractId,
+        'disputeType': disputeType,
+        'disputeDescription': description.trim(),
         'subject': subject.trim(),
         'title': subject.trim(),
         'description': description.trim(),
+        if (evidenceImagePath != null && evidenceImagePath.isNotEmpty)
+          'evidenceUrl': evidenceImagePath,
       },
     );
   }
@@ -53,15 +61,21 @@ class ReportService {
     required String category,
     required String subject,
     required String message,
+    String? evidenceImagePath,
   }) async {
     await _apiService.post(
       ApiConfig.supportRequests,
       token: token,
       body: {
         'category': category,
+        'supportCategory': category,
+        'supportSubject': subject.trim(),
+        'supportDescription': message.trim(),
         'subject': subject.trim(),
         'message': message.trim(),
         'description': message.trim(),
+        if (evidenceImagePath != null && evidenceImagePath.isNotEmpty)
+          'evidenceUrl': evidenceImagePath,
       },
     );
   }

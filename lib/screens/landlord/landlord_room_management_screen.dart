@@ -74,24 +74,69 @@ class _LandlordRoomManagementScreenState
     ];
 
     return Scaffold(
+      backgroundColor: ThemeConfig.background,
       body: Column(
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    lang.t('my_rooms'),
+                    style: const TextStyle(
+                      fontSize: 21,
+                      fontWeight: FontWeight.w800,
+                      color: ThemeConfig.textDark,
+                    ),
+                  ),
+                ),
+                Text(
+                  '${provider.myRooms.length} ${lang.t('rooms')}',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: ThemeConfig.textMuted,
+                  ),
+                ),
+              ],
+            ),
+          ),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
             child: Row(
               children: filters
                   .map(
-                    (f) => Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        label: Text(f.label),
-                        selected: _selectedFilter == f.code,
-                        selectedColor: ThemeConfig.emeraldSoft,
-                        onSelected: (_) =>
-                            setState(() => _selectedFilter = f.code),
-                      ),
-                    ),
+                    (f) {
+                      final selected = _selectedFilter == f.code;
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ActionChip(
+                          label: Text(
+                            f.label,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: selected
+                                  ? Colors.white
+                                  : ThemeConfig.textDark,
+                            ),
+                          ),
+                          backgroundColor: selected
+                              ? ThemeConfig.primaryEmerald
+                              : ThemeConfig.surfaceCard,
+                          side: selected
+                              ? BorderSide.none
+                              : const BorderSide(color: ThemeConfig.border),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          onPressed: () =>
+                              setState(() => _selectedFilter = f.code),
+                        ),
+                      );
+                    },
                   )
                   .toList(),
             ),

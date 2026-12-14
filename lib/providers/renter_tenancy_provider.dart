@@ -136,8 +136,10 @@ class RenterTenancyProvider extends ChangeNotifier {
     }
     try {
       await _notificationService.markAsRead(token, notificationId);
-    } catch (_) {
-      // Non-fatal if mark-read fails.
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('markNotificationRead($notificationId) failed: $e');
+      }
     }
   }
 

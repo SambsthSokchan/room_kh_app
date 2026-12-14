@@ -29,12 +29,45 @@ class NotificationModel {
 
   factory NotificationModel.fromJson(Map<String, dynamic> json) {
     final rawId = json['notificationId'] ?? json['id'];
+    final rawRead = json['isRead'] ?? json['read'];
+    final readStatus =
+        (json['readStatus'] ?? json['status'] ?? '').toString().toUpperCase();
+    final isRead = rawRead is bool
+        ? rawRead
+        : rawRead != null
+            ? rawRead.toString().toLowerCase() == 'true' || rawRead == 1
+            : (readStatus == 'READ' || json['readAt'] != null);
+    final type = (json['type'] ??
+            json['notificationType'] ??
+            json['category'] ??
+            json['eventType'] ??
+            'SYSTEM')
+        .toString();
+    final rawTitle = json['title'] ??
+        json['notificationTitle'] ??
+        json['subject'] ??
+        json['header'];
+    final rawMessage = json['message'] ??
+        json['notificationMessage'] ??
+        json['content'] ??
+        json['notificationContent'] ??
+        json['body'] ??
+        json['notificationBody'] ??
+        json['description'] ??
+        json['text'] ??
+        json['notificationText'] ??
+        json['detail'] ??
+        json['details'] ??
+        json['messageText'] ??
+        '';
     return NotificationModel(
       notificationId: rawId is num ? rawId.toInt() : 0,
-      title: (json['title'] ?? 'Notification') as String,
-      message: (json['message'] ?? json['body'] ?? '') as String,
-      type: (json['type'] ?? 'SYSTEM') as String,
-      isRead: (json['isRead'] ?? json['read'] ?? false) as bool,
+      title: rawTitle != null && rawTitle.toString().trim().isNotEmpty
+          ? rawTitle.toString()
+          : 'Notification',
+      message: rawMessage.toString(),
+      type: type,
+      isRead: isRead,
       createdAt: json['createdAt'] != null
           ? DateTime.tryParse(json['createdAt'].toString())
           : null,

@@ -56,12 +56,21 @@ class RoomModel {
   }
 
   factory RoomModel.fromJson(Map<String, dynamic> json) {
-    final rawPhotos = (json['photos'] as List?) ?? const [];
+    final rawPhotos =
+        (json['photos'] as List?) ?? (json['photoUrls'] as List?) ?? const [];
     final rawFacilities = (json['facilities'] as List?) ?? const [];
 
     final parsedPhotos = rawPhotos
-        .whereType<Map<String, dynamic>>()
-        .map(RoomPhotoModel.fromJson)
+        .map((item) {
+          if (item is Map<String, dynamic>) {
+            return RoomPhotoModel.fromJson(item);
+          }
+          if (item is String && item.trim().isNotEmpty) {
+            return RoomPhotoModel(photoId: 0, photoUrl: item.trim());
+          }
+          return null;
+        })
+        .whereType<RoomPhotoModel>()
         .toList();
 
     final parsedFacilities =
@@ -69,13 +78,13 @@ class RoomModel {
 
     return RoomModel(
       roomId: _asInt(json['roomId'] ?? json['id']),
-      title: (json['title'] ?? 'Room') as String,
+      title: (json['roomTitle'] ?? json['title'] ?? 'Room') as String,
       description: (json['description'] ?? '') as String,
-      roomType: (json['roomType'] ?? 'SINGLE') as String,
+      roomType: (json['roomType'] ?? 'SINGLE_ROOM') as String,
       monthlyRent: _asDouble(json['monthlyRent'] ?? json['price']),
       city: (json['city'] ?? '') as String,
       district: (json['district'] ?? '') as String,
-      address: (json['address'] ?? '') as String,
+      address: (json['roomAddress'] ?? json['address'] ?? '') as String,
       nearbyUniversity: (json['nearbyUniversity'] ?? '') as String,
       status: (json['status'] ?? json['occupancyStatus'] ?? 'VACANT') as String,
       moderationStatus: (json['moderationStatus'] ?? 'APPROVED') as String,

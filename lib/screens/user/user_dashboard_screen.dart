@@ -11,6 +11,7 @@ import '../../providers/room_provider.dart';
 import '../../utils/money_utils.dart';
 import '../../widgets/empty_state_widget.dart';
 import '../../widgets/error_state_widget.dart';
+import '../../widgets/language_toggle_chip.dart';
 import '../../widgets/loading_widget.dart';
 import '../../widgets/room_card.dart';
 
@@ -54,72 +55,66 @@ class UserDashboardScreen extends StatelessWidget {
     final fullName = data?.fullName ?? auth.user?.fullName ?? 'Renter';
     final firstName = fullName.trim().split(' ').first;
 
-    return RefreshIndicator(
-      color: ThemeConfig.primaryEmerald,
-      onRefresh: onRefresh,
-      child: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          // Greeting header
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      lang.t('location_cambodia'),
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        color: ThemeConfig.textMuted,
+    return SafeArea(
+      bottom: false,
+      child: RefreshIndicator(
+        color: ThemeConfig.primaryEmerald,
+        onRefresh: onRefresh,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            // Greeting header
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        lang.t('location_cambodia'),
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          color: ThemeConfig.textMuted,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${lang.t('hello_prefix')} $firstName',
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
+                      const SizedBox(height: 2),
+                      Text(
+                        '${lang.t('hello_prefix')} $firstName',
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          color: ThemeConfig.textDark,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const LanguageToggleChip(),
+                const SizedBox(width: 8),
+                Material(
+                  color: ThemeConfig.surfaceCard,
+                  shape: const CircleBorder(
+                    side: BorderSide(color: ThemeConfig.border),
+                  ),
+                  child: IconButton(
+                    tooltip: lang.t('notifications'),
+                    onPressed: () async {
+                      await Navigator.of(context)
+                          .pushNamed(RouteConfig.userNotifications);
+                      await onRefresh();
+                    },
+                    icon: Badge(
+                      isLabelVisible: (data?.unreadNotificationsCount ?? 0) > 0,
+                      backgroundColor: ThemeConfig.warningAmber,
+                      child: const Icon(
+                        Icons.notifications_none_rounded,
                         color: ThemeConfig.textDark,
                       ),
                     ),
-                  ],
-                ),
-              ),
-              IconButton(
-                tooltip: lang.t('saved_rooms'),
-                onPressed: () =>
-                    Navigator.of(context).pushNamed(RouteConfig.favoriteRooms),
-                icon: Badge(
-                  isLabelVisible: favProvider.favoriteIds.isNotEmpty,
-                  label: Text('${favProvider.favoriteIds.length}'),
-                  child: const Icon(
-                    Icons.favorite_border_rounded,
-                    color: ThemeConfig.primaryEmerald,
                   ),
                 ),
-              ),
-              Material(
-                color: ThemeConfig.surfaceCard,
-                shape: const CircleBorder(
-                  side: BorderSide(color: ThemeConfig.border),
-                ),
-                child: IconButton(
-                  tooltip: lang.t('notifications'),
-                  onPressed: () => Navigator.of(context)
-                      .pushNamed(RouteConfig.userNotifications),
-                  icon: Badge(
-                    isLabelVisible: (data?.unreadNotificationsCount ?? 0) > 0,
-                    backgroundColor: ThemeConfig.warningAmber,
-                    child: const Icon(
-                      Icons.notifications_none_rounded,
-                      color: ThemeConfig.textDark,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+              ],
+            ),
           const SizedBox(height: 14),
 
           // Search bar entry
@@ -341,7 +336,8 @@ class UserDashboardScreen extends StatelessWidget {
                 ),
               ),
             ),
-        ],
+          ],
+        ),
       ),
     );
   }

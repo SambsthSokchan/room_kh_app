@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../../config/route_config.dart';
 import '../../config/theme_config.dart';
-import '../../models/user_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/language_provider.dart';
 import '../../utils/constants.dart';
@@ -12,7 +11,7 @@ import '../../widgets/custom_button.dart';
 import '../../widgets/language_toggle_chip.dart';
 import 'splash_screen.dart';
 
-/// Email & password login screen matching the Stitch `user_login_student_worker` layout.
+/// Email & password login screen matching the Stitch Khmer/English login layout.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -24,7 +23,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  UserSegment _selectedSegment = UserSegment.student;
   bool _obscurePassword = true;
 
   @override
@@ -45,7 +43,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
     if (!mounted) return;
     if (success && auth.user != null) {
-      Navigator.of(context).pushReplacementNamed(routeForRole(auth.user!.role));
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        routeForRole(auth.user!.role),
+        (route) => false,
+      );
     }
   }
 
@@ -67,7 +68,7 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Top header: logo + RoomKH + RENTER pill + EN|KH toggle
+                  // Top header: logo + RoomKH + EN|KH toggle
                   Row(
                     children: [
                       Container(
@@ -77,10 +78,23 @@ class _LoginScreenState extends State<LoginScreen> {
                           color: ThemeConfig.primaryEmerald,
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Icon(
-                          Icons.location_on_rounded,
-                          color: Colors.white,
-                          size: 22,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            const Icon(
+                              Icons.location_on_rounded,
+                              color: Colors.white,
+                              size: 22,
+                            ),
+                            Positioned(
+                              top: 11,
+                              child: Icon(
+                                Icons.home_rounded,
+                                color: ThemeConfig.primaryEmerald,
+                                size: 9,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -92,34 +106,15 @@ class _LoginScreenState extends State<LoginScreen> {
                           color: ThemeConfig.textDark,
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: ThemeConfig.emeraldSoft,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          lang.t('renter_badge'),
-                          style: const TextStyle(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w700,
-                            color: ThemeConfig.primaryEmerald,
-                          ),
-                        ),
-                      ),
                       const Spacer(),
                       const LanguageToggleChip(),
                     ],
                   ),
-                  const SizedBox(height: 22),
+                  const SizedBox(height: 26),
 
                   // Headline & subtitle
                   Text(
-                    lang.t('renter_sign_in'),
+                    lang.t('welcome_back'),
                     style: const TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w800,
@@ -128,13 +123,13 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    lang.t('renter_sign_in_subtitle'),
+                    lang.t('login_subtitle'),
                     style: const TextStyle(
                       fontSize: 13.5,
                       color: ThemeConfig.textMuted,
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 22),
 
                   // Login card
                   Card(
@@ -145,49 +140,6 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text(
-                              lang.t('signing_in_as'),
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: ThemeConfig.textDark,
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                            Container(
-                              padding: const EdgeInsets.all(4),
-                              decoration: BoxDecoration(
-                                color: ThemeConfig.surfaceContainer,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: _SegmentButton(
-                                      icon: Icons.school_outlined,
-                                      label: lang.t('student'),
-                                      selected: _selectedSegment ==
-                                          UserSegment.student,
-                                      onTap: () => setState(() =>
-                                          _selectedSegment =
-                                              UserSegment.student),
-                                    ),
-                                  ),
-                                  Expanded(
-                                    child: _SegmentButton(
-                                      icon: Icons.work_outline,
-                                      label: lang.t('worker'),
-                                      selected: _selectedSegment ==
-                                          UserSegment.worker,
-                                      onTap: () => setState(() =>
-                                          _selectedSegment =
-                                              UserSegment.worker),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: 18),
                             if (auth.errorMessage != null) ...[
                               Container(
                                 padding: const EdgeInsets.all(12),
@@ -231,9 +183,9 @@ class _LoginScreenState extends State<LoginScreen> {
                               controller: _emailController,
                               keyboardType: TextInputType.emailAddress,
                               textInputAction: TextInputAction.next,
-                              decoration: InputDecoration(
-                                hintText: lang.t('email_hint'),
-                                prefixIcon: const Icon(Icons.email_outlined),
+                              decoration: const InputDecoration(
+                                hintText: 'sokha.chan@num.edu.kh',
+                                prefixIcon: Icon(Icons.email_outlined),
                               ),
                               validator: (v) => Validators.email(
                                 v,
@@ -241,15 +193,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 invalidMessage: lang.t('email_invalid'),
                               ),
                             ),
-                            const SizedBox(height: 6),
-                            Text(
-                              lang.t('email_helper'),
-                              style: const TextStyle(
-                                fontSize: 11.5,
-                                color: ThemeConfig.textMuted,
-                              ),
-                            ),
-                            const SizedBox(height: 14),
+                            const SizedBox(height: 16),
                             Text(
                               lang.t('password_label'),
                               style: const TextStyle(
@@ -315,12 +259,12 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 22),
+                  const SizedBox(height: 24),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        lang.t('new_to_roomkh'),
+                        lang.t('no_account'),
                         style: const TextStyle(
                           fontSize: 13.5,
                           color: ThemeConfig.textMuted,
@@ -335,7 +279,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     .pushNamed(RouteConfig.register);
                               },
                         child: Text(
-                          lang.t('create_renter_account'),
+                          lang.t('create_new_account'),
                           style: const TextStyle(
                             fontWeight: FontWeight.w700,
                             color: ThemeConfig.primaryEmerald,
@@ -348,54 +292,6 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SegmentButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _SegmentButton({
-    required this.icon,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(
-          color: selected ? ThemeConfig.primaryEmerald : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              size: 18,
-              color: selected ? Colors.white : ThemeConfig.textMuted,
-            ),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w600,
-                color: selected ? Colors.white : ThemeConfig.textMuted,
-              ),
-            ),
-          ],
         ),
       ),
     );

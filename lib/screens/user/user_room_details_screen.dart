@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -14,7 +17,6 @@ import '../../services/review_service.dart';
 import '../../services/room_service.dart';
 import '../../utils/money_utils.dart';
 import '../../widgets/custom_button.dart';
-import '../../widgets/language_toggle_chip.dart';
 import '../../widgets/status_badge.dart';
 import '../shared/messages_inbox_screen.dart';
 
@@ -78,38 +80,14 @@ class _UserRoomDetailsScreenState extends State<UserRoomDetailsScreen> {
     ];
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(lang.t('room_details')),
-        actions: [
-          const Padding(
-            padding: EdgeInsets.only(right: 4),
-            child: Center(child: LanguageToggleChip()),
-          ),
-          IconButton(
-            tooltip: lang.t('saved_rooms'),
-            onPressed: () => favProvider.toggleFavorite(_room, auth.token),
-            icon: Icon(
-              isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-              color: isFav ? ThemeConfig.errorRed : ThemeConfig.textDark,
-            ),
-          ),
-          IconButton(
-            tooltip: lang.t('report_room'),
-            onPressed: () => Navigator.of(context).pushNamed(
-              RouteConfig.reportRoom,
-              arguments: _room,
-            ),
-            icon: const Icon(Icons.flag_outlined),
-          ),
-        ],
-      ),
+      backgroundColor: ThemeConfig.background,
       body: ListView(
         physics: const ClampingScrollPhysics(),
         padding: const EdgeInsets.only(bottom: 16),
         children: [
-          // Photo carousel
+          // Hero photo carousel with floating back & favorite buttons
           SizedBox(
-            height: 240,
+            height: 270,
             child: Stack(
               children: [
                 if (photos.isEmpty)
@@ -128,8 +106,22 @@ class _UserRoomDetailsScreenState extends State<UserRoomDetailsScreen> {
                     itemCount: photos.length,
                     onPageChanged: (i) => setState(() => _photoIndex = i),
                     itemBuilder: (_, index) {
+                      final url = photos[index].photoUrl;
+                      if (!url.startsWith('http') && !kIsWeb) {
+                        return Image.file(
+                          File(url),
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => Container(
+                            color: ThemeConfig.surfaceContainer,
+                            child: const Icon(
+                              Icons.broken_image_outlined,
+                              color: ThemeConfig.textMuted,
+                            ),
+                          ),
+                        );
+                      }
                       return CachedNetworkImage(
-                        imageUrl: photos[index].photoUrl,
+                        imageUrl: url,
                         fit: BoxFit.cover,
                         placeholder: (_, _) => Container(
                           color: ThemeConfig.surfaceContainer,
@@ -145,29 +137,87 @@ class _UserRoomDetailsScreenState extends State<UserRoomDetailsScreen> {
                     },
                   ),
                 Positioned(
-                  top: 12,
-                  left: 12,
-                  child: StatusBadge(status: _room.status),
+                  top: MediaQuery.of(context).padding.top + 10,
+                  left: 14,
+                  child: Material(
+                    color: Colors.white.withValues(alpha: 0.94),
+                    shape: const CircleBorder(),
+                    elevation: 1,
+                    child: IconButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(
+                        Icons.arrow_back_rounded,
+                        color: ThemeConfig.textDark,
+                        size: 20,
+                      ),
+                    ),
+                  ),
                 ),
-                if (photos.length > 1)
-                  Positioned(
-                    bottom: 10,
-                    left: 0,
-                    right: 0,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(
-                        photos.length,
-                        (i) => Container(
-                          width: _photoIndex == i ? 16 : 7,
-                          height: 7,
-                          margin: const EdgeInsets.symmetric(horizontal: 3),
-                          decoration: BoxDecoration(
-                            color: _photoIndex == i
-                                ? Colors.white
-                                : Colors.white.withValues(alpha: 0.55),
-                            borderRadius: BorderRadius.circular(4),
+                Positioned(
+                  top: MediaQuery.of(context).padding.top + 10,
+                  right: 14,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Material(
+                        color: Colors.white.withValues(alpha: 0.94),
+                        shape: const CircleBorder(),
+                        elevation: 1,
+                        child: IconButton(
+                          tooltip: lang.t('report_room'),
+                          onPressed: () => Navigator.of(context).pushNamed(
+                            RouteConfig.reportRoom,
+                            arguments: _room,
                           ),
+                          icon: const Icon(
+                            Icons.flag_outlined,
+                            color: ThemeConfig.textDark,
+                            size: 20,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Material(
+                        color: Colors.white.withValues(alpha: 0.94),
+                        shape: const CircleBorder(),
+                        elevation: 1,
+                        child: IconButton(
+                          tooltip: lang.t('saved_rooms'),
+                          onPressed: () =>
+                              favProvider.toggleFavorite(_room, auth.token),
+                          icon: Icon(
+                            isFav
+                                ? Icons.favorite_rounded
+                                : Icons.favorite_border_rounded,
+                            color: isFav
+                                ? ThemeConfig.primaryEmerald
+                                : ThemeConfig.textDark,
+                            size: 20,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (photos.isNotEmpty)
+                  Positioned(
+                    bottom: 12,
+                    left: 14,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.62),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        '${_photoIndex + 1} / ${photos.length}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
                         ),
                       ),
                     ),
@@ -182,38 +232,37 @@ class _UserRoomDetailsScreenState extends State<UserRoomDetailsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Text(
-                        _room.title,
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
-                          color: ThemeConfig.textDark,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
+                    StatusBadge(status: _room.status),
+                    const Spacer(),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
+                        horizontal: 12,
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: ThemeConfig.emeraldSoft,
-                        borderRadius: BorderRadius.circular(10),
+                        color: ThemeConfig.primaryEmerald,
+                        borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
-                        '${MoneyUtils.formatUsdCompact(_room.monthlyRent)} ${lang.t('per_month')}',
+                        '${MoneyUtils.formatUsdCompact(_room.monthlyRent)} / ${lang.t('per_month')}',
                         style: const TextStyle(
-                          fontSize: 14,
+                          fontSize: 13.5,
                           fontWeight: FontWeight.w800,
-                          color: ThemeConfig.primaryEmerald,
+                          color: Colors.white,
                         ),
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  _room.title,
+                  style: const TextStyle(
+                    fontSize: 21,
+                    fontWeight: FontWeight.w800,
+                    color: ThemeConfig.textDark,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 if (locationParts.isNotEmpty)

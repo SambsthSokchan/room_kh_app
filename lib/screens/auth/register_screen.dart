@@ -129,7 +129,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                   const SizedBox(height: 18),
                   Text(
-                    lang.t('join_roomkh'),
+                    _segment == UserSegment.worker
+                        ? lang.t('create_worker_account')
+                        : lang.t('join_roomkh'),
                     style: const TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w800,
@@ -138,7 +140,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    lang.t('register_subtitle'),
+                    _segment == UserSegment.worker
+                        ? lang.t('register_worker_subtitle')
+                        : lang.t('register_subtitle'),
                     style: const TextStyle(
                       fontSize: 13.5,
                       color: ThemeConfig.textMuted,
@@ -153,15 +157,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text(
-                              lang.t('i_am_a'),
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: ThemeConfig.textDark,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
                             Container(
                               padding: const EdgeInsets.all(4),
                               decoration: BoxDecoration(
@@ -270,13 +265,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 ],
                               ),
                             ] else ...[
-                              _FieldLabel(lang.t('workplace')),
+                              _FieldLabel(lang.t('company_workplace_label')),
                               TextFormField(
                                 controller: _workplaceController,
                                 textInputAction: TextInputAction.next,
-                                decoration: InputDecoration(
-                                  hintText: lang.t('workplace'),
-                                  prefixIcon: const Icon(Icons.business_outlined),
+                                decoration: const InputDecoration(
+                                  hintText: 'ABA Bank (Phnom Penh)',
+                                  prefixIcon: Icon(Icons.business_outlined),
                                 ),
                                 validator: (v) => Validators.requiredField(
                                   v,
@@ -417,7 +412,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
                             const SizedBox(height: 20),
                             CustomButton(
-                              label: lang.t('register_action'),
+                              label: _segment == UserSegment.worker
+                                  ? lang.t('create_worker_account')
+                                  : lang.t('create_account'),
                               isLoading: auth.isLoading,
                               onPressed: _submit,
                             ),

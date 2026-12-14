@@ -29,7 +29,7 @@ class _PostRoomScreenState extends State<PostRoomScreen> {
   final _uniController = TextEditingController();
   final _descController = TextEditingController();
 
-  String _roomType = 'SINGLE';
+  String _roomType = 'SINGLE_ROOM';
   final Set<String> _selectedFacilities = {'Wi-Fi', 'AC', 'Parking'};
   final List<String> _photos = [];
   bool _isSubmitting = false;
@@ -179,16 +179,17 @@ class _PostRoomScreenState extends State<PostRoomScreen> {
                         Expanded(
                           child: DropdownButtonFormField<String>(
                             initialValue: _roomType,
+                            isExpanded: true,
                             decoration: InputDecoration(
                               labelText: lang.t('room_type'),
                             ),
                             items: const [
                               DropdownMenuItem(
-                                value: 'SINGLE',
+                                value: 'SINGLE_ROOM',
                                 child: Text('Single Room'),
                               ),
                               DropdownMenuItem(
-                                value: 'SHARED',
+                                value: 'SHARED_ROOM',
                                 child: Text('Shared Room'),
                               ),
                               DropdownMenuItem(
@@ -198,6 +199,14 @@ class _PostRoomScreenState extends State<PostRoomScreen> {
                               DropdownMenuItem(
                                 value: 'APARTMENT',
                                 child: Text('Apartment'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'HOUSE',
+                                child: Text('House'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'BOARDING_HOUSE',
+                                child: Text('Boarding House'),
                               ),
                             ],
                             onChanged: (v) {

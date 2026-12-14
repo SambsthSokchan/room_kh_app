@@ -22,7 +22,7 @@ class MessageService {
         isFallback: false,
       );
     } on ApiException catch (e) {
-      if (e.statusCode == 404 || e.statusCode == 405) {
+      if (e.statusCode == 403 || e.statusCode == 404 || e.statusCode == 405) {
         return (items: const <ConversationSummary>[], isFallback: true);
       }
       rethrow;
@@ -32,11 +32,16 @@ class MessageService {
   Future<({List<MessageModel> items, bool isFallback})> fetchRoomMessages({
     required String token,
     required int roomId,
+    int? renterId,
     int? currentUserId,
   }) async {
     try {
-      final data =
-          await _apiService.get(ApiConfig.roomMessages(roomId), token: token);
+      final data = await _apiService.get(
+        ApiConfig.roomMessages(roomId),
+        token: token,
+        queryParameters:
+            renterId != null ? {'renterId': '$renterId'} : null,
+      );
       final list = _unwrapList(data);
       return (
         items: list
@@ -46,7 +51,7 @@ class MessageService {
         isFallback: false,
       );
     } on ApiException catch (e) {
-      if (e.statusCode == 404 || e.statusCode == 405) {
+      if (e.statusCode == 403 || e.statusCode == 404 || e.statusCode == 405) {
         return (items: const <MessageModel>[], isFallback: true);
       }
       rethrow;
@@ -56,6 +61,7 @@ class MessageService {
   Future<({MessageModel? message, bool isFallback})> sendMessage({
     required String token,
     required int roomId,
+    int? renterId,
     required String content,
     int? currentUserId,
   }) async {
@@ -65,6 +71,7 @@ class MessageService {
         token: token,
         body: {
           'roomId': roomId,
+          if (renterId != null) 'renterId': renterId,
           'content': content.trim(),
           'message': content.trim(),
         },
@@ -77,7 +84,7 @@ class MessageService {
         isFallback: false,
       );
     } on ApiException catch (e) {
-      if (e.statusCode == 404 || e.statusCode == 405) {
+      if (e.statusCode == 403 || e.statusCode == 404 || e.statusCode == 405) {
         return (message: null, isFallback: true);
       }
       rethrow;

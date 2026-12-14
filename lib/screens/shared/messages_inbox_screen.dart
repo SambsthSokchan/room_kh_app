@@ -117,6 +117,7 @@ class _MessagesInboxScreenState extends State<MessagesInboxScreen> {
                                       roomId: conv.roomId,
                                       roomTitle: conv.roomTitle,
                                       peerName: conv.peerName,
+                                      renterId: conv.renterId,
                                     ),
                                   ),
                                 ),
@@ -138,11 +139,13 @@ class RoomChatArgs {
   final String roomTitle;
   final String peerName;
   final double? monthlyRent;
+  final int? renterId;
 
   const RoomChatArgs({
     required this.roomId,
     required this.roomTitle,
     required this.peerName,
     this.monthlyRent,
+    this.renterId,
   });
 }

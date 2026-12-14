@@ -33,13 +33,13 @@ class LandlordService {
     List<String> photoUrls = const [],
   }) async {
     final body = <String, dynamic>{
-      'title': title.trim(),
+      'roomTitle': title.trim(),
       'description': description.trim(),
       'roomType': roomType,
       'monthlyRent': monthlyRent,
       'city': city.trim(),
       'district': district.trim(),
-      'address': address.trim(),
+      'roomAddress': address.trim(),
       if (nearbyUniversity != null && nearbyUniversity.trim().isNotEmpty)
         'nearbyUniversity': nearbyUniversity.trim(),
       if (facilities.isNotEmpty) 'facilities': facilities,
@@ -70,13 +70,13 @@ class LandlordService {
         ApiConfig.updateRoom(roomId),
         token: token,
         body: {
-          'title': title.trim(),
+          'roomTitle': title.trim(),
           'description': description.trim(),
           'roomType': roomType,
           'monthlyRent': monthlyRent,
           'city': city.trim(),
           'district': district.trim(),
-          'address': address.trim(),
+          'roomAddress': address.trim(),
           if (nearbyUniversity != null && nearbyUniversity.trim().isNotEmpty)
             'nearbyUniversity': nearbyUniversity.trim(),
         },
@@ -205,6 +205,7 @@ class LandlordService {
       token: token,
       body: {
         'contractId': contractId,
+        'paymentMonth': _isoDate(normalizedMonth),
         'billingMonth': _isoDate(normalizedMonth),
         'baseRent': baseRent,
         'waterFee': waterFee,
