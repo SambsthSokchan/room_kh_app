@@ -42,4 +42,18 @@ class Validators {
     }
     return null;
   }
+
+  static String? otpCode(
+    String? value, {
+    required String requiredMessage,
+    required String invalidMessage,
+    int length = 6,
+  }) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return requiredMessage;
+    if (!RegExp('^\\d{$length}\$').hasMatch(text)) {
+      return invalidMessage;
+    }
+    return null;
+  }
 }

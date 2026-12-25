@@ -23,11 +23,7 @@ class ReportService {
       body['evidenceUrl'] = evidenceImagePath;
     }
 
-    await _apiService.post(
-      ApiConfig.roomReports,
-      token: token,
-      body: body,
-    );
+    await _apiService.post(ApiConfig.roomReports, token: token, body: body);
   }
 
   Future<void> submitDisputeReport({
@@ -44,7 +40,7 @@ class ReportService {
       token: token,
       body: {
         if (landlordId != null && landlordId > 0) 'landlordId': landlordId,
-        if (contractId != null) 'contractId': contractId,
+        'contractId': ?contractId,
         'disputeType': disputeType,
         'disputeDescription': description.trim(),
         'subject': subject.trim(),
@@ -83,13 +79,15 @@ class ReportService {
   Future<List<Map<String, dynamic>>> fetchMySupportRequests(
     String token,
   ) async {
-    final data =
-        await _apiService.get(ApiConfig.mySupportRequests, token: token);
+    final data = await _apiService.get(
+      ApiConfig.mySupportRequests,
+      token: token,
+    );
     final list = data is List
         ? data
         : (data is Map<String, dynamic> && data['content'] is List
-            ? data['content'] as List
-            : const []);
+              ? data['content'] as List
+              : const []);
     return list.whereType<Map<String, dynamic>>().toList();
   }
 }

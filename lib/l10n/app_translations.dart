@@ -77,18 +77,27 @@ class AppTranslations {
     // Password security screens
     'forgot_password_title': 'Forgot Password',
     'forgot_password_subtitle':
-        'Enter your registered email address and we will send a password reset code.',
-    'send_reset_code': 'Send Reset Code',
-    'have_reset_token': 'Already have a reset code?',
+        'Enter your registered email address and we will send a 6-digit verification code.',
+    'send_reset_code': 'Send 6-Digit Code',
+    'have_reset_token': 'Already have a 6-digit code?',
     'enter_reset_token': 'Reset Password',
     'reset_code_sent':
-        'If your account exists, a reset code has been sent to your email.',
+        'If your account exists, a 6-digit code has been sent to your email.',
     'reset_password_title': 'Set New Password',
     'reset_password_subtitle':
-        'Choose a new password for your RoomKH account.',
-    'link_verified': 'Link Verified',
-    'reset_token_label': 'Reset Code / Token',
-    'reset_token_required': 'Reset code is required',
+        'Create a strong new password for your RoomKH account.',
+    'verify_otp_title': 'Enter 6-Digit Code',
+    'verify_otp_subtitle':
+        'Enter the 6-digit verification code sent to your email.',
+    'verify_otp_subtitle_email':
+        'Enter the 6-digit verification code sent to',
+    'verify_otp_continue': 'Continue',
+    'resend_otp': 'Resend Code',
+    'didnt_receive_code': 'Didn\'t receive the code?',
+    'link_verified': 'OTP Verification',
+    'reset_token_label': '6-Digit Code (OTP)',
+    'reset_token_required': '6-digit code is required',
+    'reset_otp_invalid': 'Enter the 6-digit numeric code',
     'new_password_label': 'New Password',
     'confirm_new_password_label': 'Confirm New Password',
     'reset_password_action': 'Set New Password',
@@ -583,18 +592,27 @@ class AppTranslations {
     // Password security screens
     'forgot_password_title': 'ភ្លេចពាក្យសម្ងាត់',
     'forgot_password_subtitle':
-        'បញ្ចូលអ៊ីមែលដែលបានចុះឈ្មោះ ដើម្បីទទួលលេខកូដកំណត់ពាក្យសម្ងាត់ឡើងវិញ។',
-    'send_reset_code': 'ផ្ញើលេខកូដ',
-    'have_reset_token': 'មានលេខកូដរួចហើយមែនទេ?',
+        'បញ្ចូលអ៊ីមែលដែលបានចុះឈ្មោះ ដើម្បីទទួលលេខកូដ OTP ៦ ខ្ទង់។',
+    'send_reset_code': 'ផ្ញើលេខកូដ ៦ ខ្ទង់',
+    'have_reset_token': 'មានលេខកូដ ៦ ខ្ទង់រួចហើយមែនទេ?',
     'enter_reset_token': 'កំណត់ពាក្យសម្ងាត់ឡើងវិញ',
     'reset_code_sent':
-        'ប្រសិនបើគណនីមាននៅក្នុងប្រព័ន្ធ លេខកូដត្រូវបានផ្ញើទៅអ៊ីមែលរបស់អ្នក។',
+        'ប្រសិនបើគណនីមាននៅក្នុងប្រព័ន្ធ លេខកូដ OTP ៦ ខ្ទង់ត្រូវបានផ្ញើទៅអ៊ីមែលរបស់អ្នក។',
     'reset_password_title': 'កំណត់ពាក្យសម្ងាត់ថ្មី',
     'reset_password_subtitle':
-        'ជ្រើសរើសពាក្យសម្ងាត់ថ្មីសម្រាប់គណនី RoomKH របស់អ្នក។',
-    'link_verified': 'តំណបានផ្ទៀងផ្ទាត់',
-    'reset_token_label': 'លេខកូដផ្ទៀងផ្ទាត់',
-    'reset_token_required': 'សូមបញ្ចូលលេខកូដផ្ទៀងផ្ទាត់',
+        'បង្កើតពាក្យសម្ងាត់ថ្មីដែលរឹងមាំសម្រាប់គណនី RoomKH របស់អ្នក។',
+    'verify_otp_title': 'បញ្ចូលលេខកូដ ៦ ខ្ទង់',
+    'verify_otp_subtitle':
+        'បញ្ចូលលេខកូដ OTP ៦ ខ្ទង់ដែលបានផ្ញើទៅអ៊ីមែលរបស់អ្នក។',
+    'verify_otp_subtitle_email':
+        'បញ្ចូលលេខកូដ OTP ៦ ខ្ទង់ដែលបានផ្ញើទៅ',
+    'verify_otp_continue': 'បន្ត',
+    'resend_otp': 'ផ្ញើលេខកូដម្តងទៀត',
+    'didnt_receive_code': 'មិនទទួលបានលេខកូដមែនទេ?',
+    'link_verified': 'ផ្ទៀងផ្ទាត់ OTP',
+    'reset_token_label': 'លេខកូដ OTP ៦ ខ្ទង់',
+    'reset_token_required': 'សូមបញ្ចូលលេខកូដ OTP ៦ ខ្ទង់',
+    'reset_otp_invalid': 'សូមបញ្ចូលលេខ ៦ ខ្ទង់ឱ្យបានត្រឹមត្រូវ',
     'new_password_label': 'ពាក្យសម្ងាត់ថ្មី',
     'confirm_new_password_label': 'បញ្ជាក់ពាក្យសម្ងាត់ថ្មី',
     'reset_password_action': 'កំណត់ពាក្យសម្ងាត់ថ្មី',

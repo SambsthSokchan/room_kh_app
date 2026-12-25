@@ -1,0 +1,31 @@
+Running list available Flutter emulators
+
+`medium_phone` isn't running yet, so `flutter devices` only sees `windows`, `chrome`, and `edge`. You need to launch the Android emulator first before running `flutter run`.
+
+### 1. List your Android emulators
+```powershell
+flutter emulators
+```
+
+### 2. Launch the emulator
+Use the exact emulator ID shown in step 1 (usually `Medium_Phone` or `Medium_Phone_API_35` — note that it's case-sensitive and often uses underscores):
+```powershell
+flutter emulators --launch <emulator_id>
+```
+*(Or start it directly from Android Studio → Device Manager → Play button.)*
+
+### 3. Wait until the emulator boots, then run
+Confirm it shows up in `flutter devices` (it will have an ID like `emulator-5554`):
+```powershell
+flutter devices
+flutter run -d emulator-5554
+```
+*(If only one Android emulator is running, `flutter run` alone will pick it up.)*
+
+### Alternative: Run in Chrome now
+If you want to run immediately without waiting for the emulator:
+1. Change `API_BASE_URL` in [.env](file:///d:/roomkh/roomkh_app/.env) to `http://localhost:8080`.
+2. Run:
+```powershell
+flutter run -d chrome
+```

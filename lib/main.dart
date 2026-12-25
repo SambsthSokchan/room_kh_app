@@ -24,6 +24,7 @@ import 'screens/auth/login_screen.dart';
 import 'screens/auth/register_screen.dart';
 import 'screens/auth/reset_password_screen.dart';
 import 'screens/auth/splash_screen.dart';
+import 'screens/auth/verify_otp_screen.dart';
 import 'screens/landlord/edit_room_screen.dart';
 import 'screens/landlord/landlord_contracts_list_screen.dart';
 import 'screens/landlord/landlord_main_shell.dart';
@@ -172,7 +173,6 @@ class RoomKhApp extends StatelessWidget {
               RouteConfig.login: (_) => const LoginScreen(),
               RouteConfig.register: (_) => const RegisterScreen(),
               RouteConfig.forgotPassword: (_) => const ForgotPasswordScreen(),
-              RouteConfig.resetPassword: (_) => const ResetPasswordScreen(),
               RouteConfig.changePassword: (_) => const ChangePasswordScreen(),
               RouteConfig.userHome: (_) => const UserMainShell(),
               RouteConfig.landlordHome: (_) => const LandlordMainShell(),
@@ -204,6 +204,20 @@ class RoomKhApp extends StatelessWidget {
             },
             onGenerateRoute: (settings) {
               final args = settings.arguments;
+              if (settings.name == RouteConfig.verifyOtp) {
+                return MaterialPageRoute<void>(
+                  builder: (_) => VerifyOtpScreen(
+                    email: args is String ? args : null,
+                  ),
+                );
+              }
+              if (settings.name == RouteConfig.resetPassword) {
+                return MaterialPageRoute<void>(
+                  builder: (_) => ResetPasswordScreen(
+                    otpCode: args is String ? args : null,
+                  ),
+                );
+              }
               if (settings.name == RouteConfig.roomChat &&
                   args is RoomChatArgs) {
                 return MaterialPageRoute<void>(

@@ -9,7 +9,6 @@ import '../../providers/language_provider.dart';
 import '../../providers/room_provider.dart';
 import '../../services/api_service.dart';
 import '../../services/dashboard_service.dart';
-import '../../widgets/language_toggle_chip.dart';
 import 'my_bookings_screen.dart';
 import 'search_room_screen.dart';
 import 'user_dashboard_screen.dart';
@@ -57,8 +56,9 @@ class _UserMainShellState extends State<UserMainShell> {
     });
 
     try {
-      final data =
-          await context.read<DashboardService>().fetchUserDashboard(token);
+      final data = await context.read<DashboardService>().fetchUserDashboard(
+        token,
+      );
       if (!mounted) return;
       setState(() {
         _dashboard = data;
@@ -113,7 +113,8 @@ class _UserMainShellState extends State<UserMainShell> {
       body: pages[_selectedIndex],
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+        onDestinationSelected: (index) =>
+            setState(() => _selectedIndex = index),
         destinations: [
           NavigationDestination(
             icon: const Icon(Icons.home_outlined),

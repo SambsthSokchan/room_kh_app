@@ -9,10 +9,12 @@ class MessageService {
   MessageService({required this._apiService});
 
   Future<({List<ConversationSummary> items, bool isFallback})>
-      fetchConversations(String token) async {
+  fetchConversations(String token) async {
     try {
-      final data =
-          await _apiService.get(ApiConfig.messageConversations, token: token);
+      final data = await _apiService.get(
+        ApiConfig.messageConversations,
+        token: token,
+      );
       final list = _unwrapList(data);
       return (
         items: list
@@ -39,8 +41,7 @@ class MessageService {
       final data = await _apiService.get(
         ApiConfig.roomMessages(roomId),
         token: token,
-        queryParameters:
-            renterId != null ? {'renterId': '$renterId'} : null,
+        queryParameters: renterId != null ? {'renterId': '$renterId'} : null,
       );
       final list = _unwrapList(data);
       return (
@@ -71,7 +72,7 @@ class MessageService {
         token: token,
         body: {
           'roomId': roomId,
-          if (renterId != null) 'renterId': renterId,
+          'renterId': ?renterId,
           'content': content.trim(),
           'message': content.trim(),
         },

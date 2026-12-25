@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Standardized RoomKH `TextFormField` with optional password visibility toggle.
@@ -10,6 +11,8 @@ class CustomTextField extends StatelessWidget {
   final bool obscureText;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
+  final List<TextInputFormatter>? inputFormatters;
+  final int? maxLength;
   final String? Function(String?)? validator;
   final void Function(String)? onFieldSubmitted;
   final int maxLines;
@@ -24,6 +27,8 @@ class CustomTextField extends StatelessWidget {
     this.obscureText = false,
     this.keyboardType,
     this.textInputAction,
+    this.inputFormatters,
+    this.maxLength,
     this.validator,
     this.onFieldSubmitted,
     this.maxLines = 1,
@@ -36,6 +41,8 @@ class CustomTextField extends StatelessWidget {
       obscureText: obscureText,
       keyboardType: keyboardType,
       textInputAction: textInputAction,
+      inputFormatters: inputFormatters,
+      maxLength: maxLength,
       validator: validator,
       onFieldSubmitted: onFieldSubmitted,
       maxLines: obscureText ? 1 : maxLines,
@@ -44,6 +51,7 @@ class CustomTextField extends StatelessWidget {
         hintText: hint,
         prefixIcon: prefixIcon != null ? Icon(prefixIcon) : null,
         suffixIcon: suffixIcon,
+        counterText: maxLength != null ? '' : null,
       ),
     );
   }

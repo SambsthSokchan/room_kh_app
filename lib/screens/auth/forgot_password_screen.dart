@@ -48,7 +48,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             result ? ThemeConfig.primaryEmerald : ThemeConfig.warningAmber,
       ),
     );
-    Navigator.of(context).pushNamed(RouteConfig.resetPassword);
+    Navigator.of(context).pushNamed(
+      RouteConfig.verifyOtp,
+      arguments: _emailController.text.trim(),
+    );
   }
 
   @override
@@ -170,7 +173,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             ),
                             const SizedBox(height: 18),
                             CustomButton(
-                              label: lang.t('send_reset_link'),
+                              label: lang.t('send_reset_code'),
                               icon: Icons.send_outlined,
                               isLoading: auth.isLoading,
                               onPressed: _submit,
